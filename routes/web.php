@@ -12,6 +12,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [CheckInController::class, 'welcome'])->name('welcome');
+Route::view('/adatkezeles', 'adatkezeles')->name('privacy');
+Route::view('/reszveteli-feltetelek', 'reszveteli-feltetelek')->name('terms');
 Route::get('/edzesre-jottem', [CheckInController::class, 'index'])->name('check-in.index');
 Route::post('/edzesre-jottem', [CheckInController::class, 'store'])->name('check-in.store');
 Route::post('/edzesre-jottem/visszavonas', [CheckInController::class, 'withdraw'])->name('check-in.withdraw');
@@ -47,6 +49,7 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
 
 Route::middleware([EnsureGoogleConfigured::class, 'throttle:20,1'])->group(function () {
     Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->middleware('guest')->name('google.redirect');
+    Route::post('/auth/google/register', [GoogleAuthController::class, 'register'])->middleware('guest')->name('google.register');
     Route::post('/auth/google/link', [GoogleAuthController::class, 'link'])->middleware(['auth', 'verified'])->name('google.link');
     Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('google.callback');
 });

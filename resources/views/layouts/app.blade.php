@@ -11,13 +11,13 @@
     @stack('head')
 </head>
 <body class="@yield('body-class')">
-    <header class="bg-dark text-white">
+    <header class="site-header bg-dark text-white">
         <div class="container py-3 d-flex flex-wrap gap-3 justify-content-between align-items-center">
-            <a href="{{ url('/') }}" class="text-white text-decoration-none fs-4">
+            <a href="{{ url('/') }}" class="header-link text-decoration-none fs-4">
                 {{ config('app.public_name') }}
             </a>
             <nav aria-label="Fő navigáció" class="d-flex flex-wrap gap-3 align-items-center">
-                <a href="{{ route('check-in.index') }}" class="text-white">Edzésre jöttem</a>
+                <a href="{{ route('check-in.index') }}" class="header-link text-decoration-none">Edzésre jöttem</a>
                 @auth
                     @if(auth()->user()->isAdmin() && auth()->user()->hasVerifiedEmail() && auth()->user()->isApproved())
                         <div class="dropdown">
@@ -30,9 +30,9 @@
                         </div>
                     @endif
                     @if(! auth()->user()->hasVerifiedEmail())
-                        <a href="{{ route('verification.notice') }}" class="text-white">Email-megerősítés</a>
+                        <a href="{{ route('verification.notice') }}" class="header-link text-decoration-none">Email-megerősítés</a>
                     @elseif(! auth()->user()->isApproved())
-                        <a href="{{ route('approval.pending') }}" class="text-white">Jóváhagyásra vár</a>
+                        <a href="{{ route('approval.pending') }}" class="header-link text-decoration-none">Jóváhagyásra vár</a>
                     @endif
                     <div class="dropdown">
                         <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">{{ auth()->user()->name }}</button>
@@ -49,8 +49,8 @@
                         </ul>
                     </div>
                 @else
-                    <a href="{{ route('login') }}" class="text-white">Belépés</a>
-                    <a href="{{ route('register') }}" class="text-white">Regisztráció</a>
+                    <a href="{{ route('login') }}" class="header-link text-decoration-none">Belépés</a>
+                    <a href="{{ route('register') }}" class="header-link text-decoration-none">Regisztráció</a>
                 @endauth
             </nav>
         </div>

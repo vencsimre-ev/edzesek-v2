@@ -3,6 +3,7 @@
 namespace App\Actions\Fortify;
 
 use App\Actions\EnsureStudentParticipant;
+use App\Actions\RecordRegistrationConsent;
 use App\Enums\ApprovalStatus;
 use App\Enums\Role;
 use App\Models\User;
@@ -29,6 +30,7 @@ class CreateNewUser implements CreatesNewUsers
             $user->password = $input['password'];
             $user->role = Role::Student;
             $user->approval_status = ApprovalStatus::Pending;
+            app(RecordRegistrationConsent::class)->record($user, $input);
             $user->save();
 
             app(EnsureStudentParticipant::class)->ensure($user);

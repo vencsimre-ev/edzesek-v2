@@ -48,6 +48,8 @@ class User extends Authenticatable implements MustVerifyEmail
             'role' => Role::class,
             'approval_status' => ApprovalStatus::class,
             'approved_at' => 'datetime',
+            'privacy_accepted_at' => 'datetime',
+            'terms_accepted_at' => 'datetime',
         ];
     }
 }

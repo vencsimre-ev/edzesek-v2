@@ -16,6 +16,23 @@ Az edzésekhez manuális részvételi névsor is kezelhető.
 - Git-verziókövetés és GitHub-kapcsolat beállítva.
 - Bootstrap 5 bekötve Vite-on keresztül.
 - Közös Blade layout és magyar Bootstrap auth-felületek.
+- Külön publikus adatkezelési tájékoztató (`/adatkezeles`, `privacy` route) és
+  részvételi feltételek (`/reszveteli-feltetelek`, `terms` route), a főoldal láblécében,
+  a „Fless Buda mászóedzés · vencsimre.ev@gmail.com” szöveg mellett.
+- Regisztrációnál két külön, kötelező jelölőnégyzet az adatkezelési tájékoztató és
+  a részvételi feltételek elfogadásához. Az ellenőrzés szerveroldalon is érvényes,
+  az elfogadások időpontját a felhasználónál tároljuk.
+- A regisztráció két fülre oszlik: alapértelmezett a Google-fiókos, a másik az
+  emailes regisztráció. Validációs hibánál az érintett fül marad nyitva. Google-
+  konfiguráció nélkül csak az emailes űrlap látszik.
+- A felső menü linkjei aláhúzás nélküliek, hover és billentyűzetes fókusz esetén
+  barackszínűek.
+- Google-regisztráció a regisztrációs oldal külön űrlapjáról indítható az elfogadásokkal.
+  A belépési oldalról érkező új Google-felhasználó a regisztrációs oldalra kerül,
+  ahol az elfogadások után újraindíthatja a Google-regisztrációt.
+  Meglévő Google-fiókkal a belépés és a fiók-összekapcsolás változatlanul működik.
+  A meglévő fiókok elfogadási időpontjai üresek maradnak; nincs visszamenőleges kitöltés.
+  Frissítéskor a `php artisan migrate` az elfogadások két új mezőjét adja hozzá.
 - Laravel Fortify: regisztráció, belépés, Remember me, POST kijelentkezés,
   email-megerősítés és újraküldés, elfelejtett jelszó és visszaállítás.
 - Admin jóváhagyási lista, jogosultságvédelem és emailes értesítések.

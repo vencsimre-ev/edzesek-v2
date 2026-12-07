@@ -55,6 +55,7 @@ class AuthenticationTest extends TestCase
         $this->post('/register', [
             'name' => 'Minta Tanuló', 'email' => 'student@example.test',
             'password' => 'test-password', 'password_confirmation' => 'test-password',
+            'privacy_accepted' => '1', 'terms_accepted' => '1',
             'role' => 'admin', 'approval_status' => 'approved',
             'email_verified_at' => now(), 'approved_at' => now(), 'approved_by' => 1,
         ])->assertRedirect('/');

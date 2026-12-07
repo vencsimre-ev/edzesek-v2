@@ -40,7 +40,8 @@ class GoogleAuthenticationTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
         $this->fakeGoogle();
-        $this->withSession(['google.intent' => 'login'])->get('/auth/google/callback')->assertRedirect(route('welcome'));
+        $this->post(route('google.register'), ['privacy_accepted' => '1', 'terms_accepted' => '1'])->assertRedirect();
+        $this->get('/auth/google/callback')->assertRedirect(route('welcome'));
         $student = User::where('google_id', 'google-123')->sole();
         $this->assertSame($student->name, $student->participant->name);
         $this->assertSame($student->email, $student->participant->email);
@@ -178,7 +179,7 @@ class GoogleAuthenticationTest extends TestCase
         User::factory()->admin()->create();
         $google = GoogleUser::fake(['email_verified' => true]);
         DB::beginTransaction();
-        app(AuthenticateWithGoogle::class)->authenticate($google);
+        app(AuthenticateWithGoogle::class)->authenticate($google, consents: ['privacy_accepted' => '1', 'terms_accepted' => '1']);
         Notification::assertNothingSent();
         DB::rollBack();
         Notification::assertNothingSent();

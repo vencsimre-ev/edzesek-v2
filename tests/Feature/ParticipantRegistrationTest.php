@@ -34,6 +34,7 @@ class ParticipantRegistrationTest extends TestCase
         $guest = $this->guest(['name' => 'Minta Tanuló', 'email' => 'student@example.test']);
         $this->post('/register', [
             'name' => 'Minta Tanuló', 'email' => 'student@example.test', 'password' => 'password',
+            'privacy_accepted' => '1', 'terms_accepted' => '1',
             'password_confirmation' => 'password', 'role' => 'admin', 'approval_status' => 'approved',
         ])->assertRedirect();
         $user = User::sole();
@@ -53,7 +54,7 @@ class ParticipantRegistrationTest extends TestCase
     {
         $google = GoogleUser::fake(['id' => 'sample-google', 'name' => 'Minta Google', 'email' => 'google@example.test', 'email_verified' => true]);
         $action = app(AuthenticateWithGoogle::class);
-        $user = $action->authenticate($google);
+        $user = $action->authenticate($google, consents: ['privacy_accepted' => '1', 'terms_accepted' => '1']);
         $this->assertSame($user->email, $user->participant->email);
         $this->assertSame(ApprovalStatus::Pending, $user->approval_status);
         $user->participant->update(['name' => 'Másik név']);
@@ -70,11 +71,12 @@ class ParticipantRegistrationTest extends TestCase
                 try {
                     if ($kind === 'normal') {
                         app(CreateNewUser::class)->create(['name' => 'Minta', 'email' => 'normal@example.test',
-                            'password' => 'password', 'password_confirmation' => 'password']);
+                            'password' => 'password', 'password_confirmation' => 'password',
+                            'privacy_accepted' => '1', 'terms_accepted' => '1']);
                     } else {
                         app(AuthenticateWithGoogle::class)->authenticate(GoogleUser::fake([
                             'id' => 'rollback-google', 'name' => 'Minta', 'email' => 'google@example.test', 'email_verified' => true,
-                        ]));
+                        ]), consents: ['privacy_accepted' => '1', 'terms_accepted' => '1']);
                     }
                     $this->fail('Participant failure must abort registration.');
                 } catch (\RuntimeException $exception) {

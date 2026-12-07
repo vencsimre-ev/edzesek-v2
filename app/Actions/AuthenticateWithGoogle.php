@@ -15,7 +15,7 @@ use Laravel\Socialite\Two\User as GoogleUser;
 
 class AuthenticateWithGoogle
 {
-    public function authenticate(GoogleUser $google, ?User $linkTo = null): User
+    public function authenticate(GoogleUser $google, ?User $linkTo = null, array $consents = []): User
     {
         $data = Validator::make([
             'google_id' => $google->getId(),
@@ -32,7 +32,7 @@ class AuthenticateWithGoogle
         $data['email'] = Str::lower($data['email']);
 
         try {
-            return DB::transaction(function () use ($data, $linkTo) {
+            return DB::transaction(function () use ($data, $linkTo, $consents) {
                 $linked = User::query()->where('google_id', $data['google_id'])->first();
                 if ($linkTo) {
                     $user = $linkTo->fresh();
@@ -63,6 +63,7 @@ class AuthenticateWithGoogle
                 $user->google_id = $data['google_id'];
                 $user->role = Role::Student;
                 $user->approval_status = ApprovalStatus::Pending;
+                app(RecordRegistrationConsent::class)->record($user, $consents);
                 $user->email_verified_at = now();
                 $user->save();
                 app(EnsureStudentParticipant::class)->ensure($user);

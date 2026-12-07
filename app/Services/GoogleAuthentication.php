@@ -11,8 +11,9 @@ use Laravel\Socialite\Facades\Socialite;
 
 class GoogleAuthentication
 {
-    public function redirect(Request $request, bool $link = false): RedirectResponse
+    public function redirect(Request $request, bool $link = false, array $consents = []): RedirectResponse
     {
+        $request->session()->put('google.consents', $consents);
         $request->session()->put('google.intent', $link ? $request->user()->id : 'login');
 
         return Socialite::driver('google')->with(['prompt' => 'select_account'])->redirect();
@@ -21,6 +22,7 @@ class GoogleAuthentication
     public function callback(Request $request, AuthenticateWithGoogle $authenticate): RedirectResponse
     {
         $intent = $request->session()->pull('google.intent');
+        $consents = $request->session()->pull('google.consents', []);
         if (! $intent || ($intent === 'login' && $request->user())
             || ($intent !== 'login' && (! $request->user() || $request->user()->id !== $intent))) {
             throw ValidationException::withMessages(['google' => 'A Google-belépést vagy összekapcsolást indítsd újra ebből a böngészőből.']);
@@ -28,7 +30,7 @@ class GoogleAuthentication
 
         // Keep Socialite's session state verification enabled.
         $google = Socialite::driver('google')->user();
-        $user = $authenticate->authenticate($google, $intent === 'login' ? null : $request->user());
+        $user = $authenticate->authenticate($google, $intent === 'login' ? null : $request->user(), $consents);
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
 

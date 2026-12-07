@@ -95,6 +95,12 @@
             </div>
         </section>
     </section>
-    <footer>Fless Buda mászóedzés · vencsimre.ev@gmail.com</footer>
+    <footer class="landing-footer d-flex flex-wrap justify-content-center align-items-center gap-2">
+        <span>Fless Buda mászóedzés · vencsimre.ev@gmail.com</span>
+        <span aria-hidden="true">·</span>
+        <a href="{{ route('privacy') }}">Adatkezelés</a>
+        <span aria-hidden="true">·</span>
+        <a href="{{ route('terms') }}">Részvételi feltételek</a>
+    </footer>
 </div>
 @endsection

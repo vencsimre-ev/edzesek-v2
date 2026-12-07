@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'accepted' => 'A(z) :attribute elfogadása kötelező.',
     'date_format' => 'A(z) :attribute dátumot és óra:perc értéket tartalmazzon (például 2026-11-05T18:00).',
     'enum' => 'A(z) :attribute értéke érvénytelen.',
     'in' => 'A(z) :attribute értéke érvénytelen.',
@@ -14,6 +15,7 @@ return [
     'min' => ['numeric' => 'A(z) :attribute legalább :min legyen.', 'string' => 'A(z) :attribute legalább :min karakter legyen.'],
     'max' => ['numeric' => 'A(z) :attribute legfeljebb :max lehet.', 'string' => 'A(z) :attribute legfeljebb :max karakter lehet.'],
     'attributes' => [
+        'privacy_accepted' => 'adatkezelési tájékoztató', 'terms_accepted' => 'részvételi feltételek',
         'name' => 'név', 'email' => 'emailcím', 'password' => 'jelszó',
         'approval_status' => 'jóváhagyási állapot', 'per_page' => 'oldalméret', 'page' => 'oldalszám',
         'password_confirmation' => 'jelszó megerősítése', 'token' => 'visszaállító kód',

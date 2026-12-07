@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Actions\AuthenticateWithGoogle;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\GoogleRegistrationRequest;
 use App\Services\GoogleAuthentication;
 use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Http\RedirectResponse;
@@ -16,6 +17,11 @@ class GoogleAuthController extends Controller
     public function redirect(Request $request, GoogleAuthentication $google): RedirectResponse
     {
         return $google->redirect($request);
+    }
+
+    public function register(GoogleRegistrationRequest $request, GoogleAuthentication $google): RedirectResponse
+    {
+        return $google->redirect($request, consents: $request->validated());
     }
 
     public function link(Request $request, GoogleAuthentication $google): RedirectResponse
@@ -33,6 +39,9 @@ class GoogleAuthController extends Controller
             $errors = $exception->errors();
         }
 
-        return redirect()->route($request->user() ? 'welcome' : 'login')->withErrors($errors);
+        $route = isset($errors['privacy_accepted']) || isset($errors['terms_accepted'])
+            ? 'register' : ($request->user() ? 'welcome' : 'login');
+
+        return redirect()->route($route)->withErrors($errors);
     }
 }
