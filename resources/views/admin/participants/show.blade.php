@@ -17,6 +17,12 @@
     @endif
     <a class="btn btn-outline-secondary" href="{{ route('admin.participants.index') }}">Vissza a listához</a>
 </div>
+<section class="card mb-4" aria-labelledby="attendance-history-title">
+    <div class="card-body">
+        <h2 class="h4 mb-3" id="attendance-history-title">Edzésrészvételek</h2>
+        <x-attendance-history :sessions="$sessions" :admin="true" />
+    </div>
+</section>
 <details class="mt-4">
     <summary class="text-secondary">Archiválás</summary>
     <form method="POST" action="{{ route('admin.participants.destroy', $participant) }}" class="mt-3">

@@ -19,6 +19,9 @@
             <nav aria-label="Fő navigáció" class="d-flex flex-wrap gap-3 align-items-center">
                 <a href="{{ route('check-in.index') }}" class="header-link text-decoration-none">Edzésre jöttem</a>
                 @auth
+                    @if(auth()->user()->hasVerifiedEmail() && auth()->user()->isApproved())
+                        <a href="{{ route('my-attendances.index') }}" class="header-link text-decoration-none">Saját edzéseim</a>
+                    @endif
                     @if(auth()->user()->isAdmin() && auth()->user()->hasVerifiedEmail() && auth()->user()->isApproved())
                         <div class="dropdown">
                             <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Adminisztráció</button>

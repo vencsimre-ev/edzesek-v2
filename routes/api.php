@@ -5,6 +5,8 @@ use App\Http\Controllers\Api\V1\AttendanceController;
 use App\Http\Controllers\Api\V1\CheckInController;
 use App\Http\Controllers\Api\V1\LinkParticipantUserController;
 use App\Http\Controllers\Api\V1\MeController;
+use App\Http\Controllers\Api\V1\MyAttendanceController;
+use App\Http\Controllers\Api\V1\ParticipantAttendanceController;
 use App\Http\Controllers\Api\V1\ParticipantController;
 use App\Http\Controllers\Api\V1\TrainingSessionController;
 use App\Http\Controllers\Api\V1\UserController;
@@ -22,7 +24,11 @@ Route::post('/v1/training-sessions/sync-weekly', [TrainingSessionController::cla
 Route::prefix('v1')->name('api.v1.')->middleware('auth:sanctum')->group(function () {
     Route::get('/me', [MeController::class, 'show'])->name('me');
 
+    Route::get('/me/attendances', [MyAttendanceController::class, 'index'])
+        ->middleware(['verified', 'approved'])->name('me.attendances.index');
+
     Route::middleware(['verified', 'approved', 'admin'])->group(function () {
+        Route::apiResource('participants.attendances', ParticipantAttendanceController::class)->only('index');
         Route::apiResource('training-sessions.attendances', AttendanceController::class)
             ->parameters(['training-sessions' => 'trainingSession'])->scoped()->only(['index', 'store', 'destroy']);
         Route::post('/training-sessions/{trainingSession}/attendances/{attendance}/restore', [AttendanceController::class, 'restore'])

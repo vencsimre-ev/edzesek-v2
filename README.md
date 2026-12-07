@@ -1475,3 +1475,42 @@ nem 0 Ft: ezért ezekhez nem rendelünk kitalált összeget. Az alkalomfelhaszn�
 
 
 A publikus név és dátummező Laravel-megoldásai: [konfiguráció](https://laravel.com/framework/docs/13.x/configuration#accessing-configuration-values), [dátumcasting](https://laravel.com/framework/docs/13.x/eloquent-mutators#date-casting).
+
+
+## Részvételi előzmények és alkalomszám
+
+Az admin résztvevői adatlapján (`/admin/participants/{participant}`) az
+**Edzésrészvételek** rész megmutatja a résztvevő megtartott edzéseit és az
+összes alkalomszámot. Az edzés címe az admin edzésadatlapjára vezet.
+
+A jóváhagyott, megerősített emailcímű felhasználó a fejléc **Saját edzéseim**
+linkjén (`/sajat-edzeseim`) látja a saját listáját és az összes alkalomszámát.
+Csak a fiókjához kapcsolt résztvevő részvételei jelennek meg; név vagy emailcím
+alapján nincs automatikus egyeztetés. Kapcsolt résztvevő nélkül üres lista és
+0 alkalom jelenik meg. A kapcsolt résztvevő archiválása a saját múltbeli
+részvételek olvasását nem szünteti meg.
+
+A listában és az alkalomszámban kizárólag a **megtartott** (`completed`)
+edzéseken rögzített, **nem visszavont** részvételek szerepelnek. A tervezett és
+elmaradt edzések kimaradnak. A listák a legutóbbi edzéssel kezdődnek, azonos
+kezdési időnél az edzésazonosító szerinti csökkenő sorrendben. Oldalanként
+alapértelmezetten 20 tétel látszik; az összes alkalomszám a teljes listára vonatkozik.
+Az időpontok az edzések beállított időzónájában jelennek meg.
+
+A webes és API-felület közös `ListAttendanceHistory` actiont használ:
+
+| Végpont | Jogosultság |
+| --- | --- |
+| GET `/api/v1/me/attendances` | Saját előzmények, bejelentkezett, megerősített és jóváhagyott felhasználó |
+| GET `/api/v1/participants/{participant}/attendances` | Résztvevő előzményei, megerősített és jóváhagyott admin |
+
+Az API lapozott JsonResource collectiont ad. A `meta.total` tartalmazza az
+összes részvétel számát. A `page` pozitív egész, a `per_page` 1–100 lehet.
+A válasz az edzés azonosítóját, címét, helyszínét, kezdését, befejezését,
+állapotát és létrehozási/módosítási időbélyegeit tartalmazza; résztvevői belső
+megjegyzést, fiókadatokat és más résztvevők adatait nem adja vissza.
+
+A bérletek és a fennmaradó alkalmak számítása még nem része ennek a funkciónak.
+Nincs új migráció. Az `AttendanceHistoryTest` külön tesztadatbázison ellenőrzi
+a szűrést, a sorrendet, a lapozást, az összesítést, a jogosultságokat és a
+felhasználók adatainak elkülönítését.

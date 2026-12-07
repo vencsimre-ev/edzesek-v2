@@ -5,6 +5,7 @@ use App\Http\Controllers\Web\AttendanceController;
 use App\Http\Controllers\Web\CheckInController;
 use App\Http\Controllers\Web\GoogleAuthController;
 use App\Http\Controllers\Web\LinkParticipantUserController;
+use App\Http\Controllers\Web\MyAttendanceController;
 use App\Http\Controllers\Web\ParticipantController;
 use App\Http\Controllers\Web\TrainingSessionController;
 use App\Http\Middleware\EnsureGoogleConfigured;
@@ -25,6 +26,8 @@ Route::get('/approval-pending', function (Request $request) {
 })->middleware(['auth', 'verified'])->name('approval.pending');
 
 Route::middleware(['auth', 'verified', 'approved'])->group(function () {
+    Route::get('/sajat-edzeseim', [MyAttendanceController::class, 'index'])->name('my-attendances.index');
+
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
         Route::resource('training-sessions.attendances', AttendanceController::class)
             ->parameters(['training-sessions' => 'trainingSession'])->scoped()->only(['store', 'destroy']);

@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Actions\ListAttendanceHistory;
 use App\Actions\ManageParticipants;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ListAttendanceHistoryRequest;
 use App\Http\Requests\ListParticipantsRequest;
 use App\Http\Requests\StoreParticipantRequest;
 use App\Http\Requests\UpdateParticipantRequest;
@@ -36,12 +38,15 @@ class ParticipantController extends Controller
         return redirect()->route('admin.participants.show', $participant)->with('message', 'A vendég résztvevő létrehozva.');
     }
 
-    public function show(Participant $participant): View
+    public function show(ListAttendanceHistoryRequest $request, Participant $participant, ListAttendanceHistory $history): View
     {
         Gate::authorize('view', $participant);
         $participant->load('user');
 
-        return view('admin.participants.show', compact('participant'));
+        return view('admin.participants.show', [
+            'participant' => $participant,
+            'sessions' => $history->paginate($participant, $request->validated()),
+        ]);
     }
 
     public function edit(Participant $participant): View

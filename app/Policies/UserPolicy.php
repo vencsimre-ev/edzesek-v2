@@ -6,6 +6,11 @@ use App\Models\User;
 
 class UserPolicy
 {
+    public function viewAttendanceHistory(User $actor, User $user): bool
+    {
+        return $actor->is($user) && $actor->isApproved() && $actor->hasVerifiedEmail();
+    }
+
     public function view(User $actor, User $user): bool
     {
         return $actor->is($user) || $this->viewAny($actor);
