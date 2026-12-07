@@ -20,7 +20,7 @@ class ApproveUser
 
             $student = $student->fresh();
             if (! $student->hasVerifiedEmail()) {
-                throw ValidationException::withMessages(['user' => 'Csak megerősített emailcímű felhasználó hagyható jóvá.']);
+                throw ValidationException::withMessages(['user' => 'Csak megerősített e-mail című felhasználó hagyható jóvá.']);
             }
 
             $updated = User::query()->whereKey($student->id)

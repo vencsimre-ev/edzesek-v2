@@ -16,7 +16,7 @@ class CreateAdmin extends Command
     {
         $input = [
             'name' => $this->ask('Név'),
-            'email' => mb_strtolower(trim((string) $this->ask('Emailcím'))),
+            'email' => mb_strtolower(trim((string) $this->ask('E-mail cím'))),
             'password' => $this->secret('Jelszó'),
             'password_confirmation' => $this->secret('Jelszó megerősítése'),
         ];

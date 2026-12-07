@@ -6,7 +6,7 @@
     <p>Küldünk egy linket, amellyel új jelszót állíthatsz be.</p>
     <form method="POST" action="{{ route('password.email') }}">
         @csrf
-        <x-auth-input name="email" label="Emailcím" type="email" autocomplete="username" />
+        <x-auth-input name="email" label="E-mail cím" type="email" autocomplete="username" />
         <button class="btn btn-primary" type="submit">Visszaállító link küldése</button>
     </form>
     <p class="mt-3"><a href="{{ route('login') }}">Vissza a belépéshez</a></p>

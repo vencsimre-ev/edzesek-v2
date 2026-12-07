@@ -27,7 +27,7 @@ class AuthenticateWithGoogle
             'name' => ['required', 'string', 'max:255'],
         ])->validate();
         if (($google->getRaw()['email_verified'] ?? false) !== true) {
-            throw ValidationException::withMessages(['google' => 'A Google-fiók emailcíme nincs megerősítve.']);
+            throw ValidationException::withMessages(['google' => 'A Google-fiók e-mail címe nincs megerősítve.']);
         }
         $data['email'] = Str::lower($data['email']);
 
@@ -39,7 +39,7 @@ class AuthenticateWithGoogle
                     if (! $user || ! $user->hasVerifiedEmail() || $user->email !== $data['email']
                         || ($linked && ! $linked->is($user))
                         || ($user->google_id && $user->google_id !== $data['google_id'])) {
-                        throw ValidationException::withMessages(['google' => 'Ez a Google-fiók nem kapcsolható a belépett fiókhoz. Az emailcímeknek egyezniük kell.']);
+                        throw ValidationException::withMessages(['google' => 'Ez a Google-fiók nem kapcsolható a belépett fiókhoz. Az e-mail címeknek egyezniük kell.']);
                     }
                     if (! $user->google_id) {
                         $user->google_id = $data['google_id'];
@@ -52,7 +52,7 @@ class AuthenticateWithGoogle
                     return $linked;
                 }
                 if (User::query()->where('email', $data['email'])->exists()) {
-                    throw ValidationException::withMessages(['google' => 'Ezzel az emailcímmel már van fiók. Lépj be a meglévő fiókoddal, majd kapcsold hozzá a Google-fiókot.']);
+                    throw ValidationException::withMessages(['google' => 'Ezzel az e-mail címmel már van fiók. Lépj be a meglévő fiókoddal, majd kapcsold hozzá a Google-fiókot.']);
                 }
 
                 $user = new User;

@@ -19,7 +19,7 @@ class UserAwaitingApproval extends Notification
     {
         return (new MailMessage)->subject('Új felhasználó vár jóváhagyásra')
             ->greeting('Kedves '.$notifiable->name.'!')
-            ->line($this->student->name.' ('.$this->student->email.') megerősítette az emailcímét.')
+            ->line($this->student->name.' ('.$this->student->email.') megerősítette az e-mail címét.')
             ->action('Jóváhagyások megnyitása', route('admin.approvals.index'))
             ->salutation(config('app.public_name'));
     }

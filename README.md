@@ -179,9 +179,9 @@ A migrációk futtatása után:
 php artisan app:create-admin
 ```
 
-A parancs nevet, emailcímet, rejtetten megadott jelszót és rejtett
+A parancs nevet, e-mail címet, rejtetten megadott jelszót és rejtett
 jelszómegerősítést kér. A jelszó legalább 8 karakter legyen. Kizárólag
-új fiókot hoz létre; foglalt emailcímnél hibával kilép, és meglévő
+új fiókot hoz létre; foglalt e-mail címnél hibával kilép, és meglévő
 studentet nem emel adminná. Nincs rögzített adminjelszó vagy adminseeder.
 
 A megbízható CLI-folyamat `admin` + `approved` fiókot hoz létre,
@@ -295,7 +295,7 @@ ellenőrzése a következő szakaszban olvasható.
 ## Google-regisztráció és belépés
 
 A Google OAuth session alapú webfolyamat, Socialite state-ellenőrzéssel.
-Új fiókhoz a Google által megerősített emailcím szükséges. A fiók
+Új fiókhoz a Google által megerősített e-mail cím szükséges. A fiók
 `student` + `pending` állapotot kap, kitöltött `email_verified_at` mezővel;
 az adminnak ugyanaz az értesítés megy, mint normál email-megerősítéskor.
 Az alkalmazás eléréséhez továbbra is admin jóváhagyás kell.
@@ -303,14 +303,14 @@ Az alkalmazás eléréséhez továbbra is admin jóváhagyás kell.
 A `users.google_id` egyedi, nullable Google-azonosító. Az összekapcsolás
 üzleti szabályai az `AuthenticateWithGoogle` actionben vannak. Google
 access/refresh tokent nem tárolunk. A már összekapcsolt fiókot a Google
-stabil azonosítója alapján ismerjük fel; helyi nevét, emailcímét, szerepét
+stabil azonosítója alapján ismerjük fel; helyi nevét, e-mail címét, szerepét
 és jóváhagyását belépéskor nem írjuk felül.
 
 Email-egyezés alapján nincs automatikus összekapcsolás vagy belépés.
 Meglévő fióknál előbb a saját jelszóval kell belépni és megerősíteni
-az emailcímet, majd a fejléc saját név alatti menüjében megnyomni a
+az e-mail címet, majd a fejléc saját név alatti menüjében megnyomni a
 **Google-fiók összekapcsolása** gombot. Ez CSRF-védett POST műveletből
-indul. A Google és a helyi emailcímnek egyeznie kell, másik fiókhoz tartozó
+indul. A Google és a helyi e-mail címnek egyeznie kell, másik fiókhoz tartozó
 Google-azonosító nem használható, meglévő kapcsolat nem cserélhető le.
 A callbacknek ugyanahhoz a bejelentkezett sessionhöz kell visszatérnie.
 
@@ -355,7 +355,7 @@ Kézi ellenőrzés saját Google-konfigurációval:
 2. Meglévő helyi emaillel próbálj Google-belépést: ne lépjen be automatikusan.
    Jelszavas belépés után kapcsold össze a fiókot, majd kijelentkezés után
    ellenőrizd a Google-belépést.
-3. Másik emailcímű Google-fiókkal az összekapcsolás hibázzon; a helyi
+3. Másik e-mail című Google-fiókkal az összekapcsolás hibázzon; a helyi
    szerep és jóváhagyás maradjon változatlan. Próbáld ki a Google-hozzájárulás
    megszakítását is: magyar hibajelzés után újra indítható legyen a folyamat.
 
@@ -502,7 +502,7 @@ automatikus személyazonosítás, összekapcsolás vagy összevonás; ezek nem e
 
 A résztvevő kötelező neve mellett az email, telefonszám és belső megjegyzés
 opcionális. A megjegyzés kizárólag admin számára érhető el. A résztvevő
-szerkesztése nem módosítja a fiók nevét, emailcímét, szerepét vagy jóváhagyását,
+szerkesztése nem módosítja a fiók nevét, e-mail címét, szerepét vagy jóváhagyását,
 és a résztvevő emailje nem igazol email-megerősítést. A `/api/v1/me` változatlan
 UserResource-t ad: résztvevői megjegyzés vagy más személy adata nem kerül bele.
 

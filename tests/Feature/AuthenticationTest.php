@@ -79,10 +79,10 @@ class AuthenticationTest extends TestCase
         $this->from('/register')->post('/register', [
             'name' => 'Minta', 'email' => 'invalid', 'password' => 'short', 'password_confirmation' => 'different',
         ])->assertSessionHasErrors([
-            'email' => 'A(z) emailcím érvényes emailcím legyen.',
+            'email' => 'A(z) e-mail cím érvényes e-mail cím legyen.',
             'password',
         ]);
-        $this->withCookie(config('session.cookie'), session()->getId())->get('/register')->assertSee('érvényes emailcím')->assertDontSee('value="short"', false);
+        $this->withCookie(config('session.cookie'), session()->getId())->get('/register')->assertSee('érvényes e-mail cím')->assertDontSee('value="short"', false);
         $this->assertDatabaseCount('users', 0);
     }
 
@@ -324,7 +324,7 @@ class AuthenticationTest extends TestCase
     {
         $this->artisan('app:create-admin')
             ->expectsQuestion('Név', 'Minta Admin')
-            ->expectsQuestion('Emailcím', 'ADMIN@example.test')
+            ->expectsQuestion('E-mail cím', 'ADMIN@example.test')
             ->expectsQuestion('Jelszó', 'admin-test-password')
             ->expectsQuestion('Jelszó megerősítése', 'admin-test-password')
             ->assertSuccessful();
@@ -346,7 +346,7 @@ class AuthenticationTest extends TestCase
         $student = User::factory()->create();
         $this->artisan('app:create-admin')
             ->expectsQuestion('Név', 'Minta Admin')
-            ->expectsQuestion('Emailcím', $student->email)
+            ->expectsQuestion('E-mail cím', $student->email)
             ->expectsQuestion('Jelszó', 'admin-test-password')
             ->expectsQuestion('Jelszó megerősítése', 'admin-test-password')
             ->assertFailed();
@@ -392,7 +392,7 @@ class AuthenticationTest extends TestCase
     {
         $this->artisan('app:create-admin')
             ->expectsQuestion('Név', 'Minta Admin')
-            ->expectsQuestion('Emailcím', 'admin@example.test')
+            ->expectsQuestion('E-mail cím', 'admin@example.test')
             ->expectsQuestion('Jelszó', 'admin-test-password')
             ->expectsQuestion('Jelszó megerősítése', 'different-password')
             ->assertFailed();

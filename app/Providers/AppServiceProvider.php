@@ -29,9 +29,9 @@ class AppServiceProvider extends ServiceProvider
         Sanctum::getAccessTokenFromRequestUsing(fn () => null);
 
         VerifyEmail::toMailUsing(fn ($user, $url) => (new MailMessage)
-            ->subject('Emailcím megerősítése')->greeting('Kedves '.$user->name.'!')
-            ->line('A regisztráció folytatásához erősítsd meg az emailcímedet.')
-            ->action('Emailcím megerősítése', $url)
+            ->subject('E-mail cím megerősítése')->greeting('Kedves '.$user->name.'!')
+            ->line('A regisztráció folytatásához erősítsd meg az e-mail címedet.')
+            ->action('E-mail cím megerősítése', $url)
             ->line('Ha nem te regisztráltál, nincs teendőd.')->salutation(config('app.public_name'))
         );
         ResetPassword::toMailUsing(fn ($user, $token) => (new MailMessage)

@@ -9,7 +9,7 @@
     @endif
     <form method="POST" action="{{ route('login.store') }}">
         @csrf
-        <x-auth-input name="email" label="Emailcím" type="email" autocomplete="username" />
+        <x-auth-input name="email" label="E-mail cím" type="email" autocomplete="username" />
         <x-auth-input name="password" label="Jelszó" type="password" autocomplete="current-password" />
         <div class="form-check mb-3">
             <input class="form-check-input" type="checkbox" id="remember" name="remember" value="1" @checked(old('remember'))>

@@ -13,7 +13,7 @@
     @if($googleEnabled)
         <div class="nav nav-pills nav-fill registration-tabs mb-4" role="tablist" aria-label="Regisztráció módja">
             <button class="nav-link {{ $emailActive ? '' : 'active' }}" id="google-registration-tab" data-bs-toggle="pill" data-bs-target="#google-registration" type="button" role="tab" aria-controls="google-registration" aria-selected="{{ $emailActive ? 'false' : 'true' }}">Google-fiókkal</button>
-            <button class="nav-link {{ $emailActive ? 'active' : '' }}" id="email-registration-tab" data-bs-toggle="pill" data-bs-target="#email-registration" type="button" role="tab" aria-controls="email-registration" aria-selected="{{ $emailActive ? 'true' : 'false' }}">Emailcímmel</button>
+            <button class="nav-link {{ $emailActive ? 'active' : '' }}" id="email-registration-tab" data-bs-toggle="pill" data-bs-target="#email-registration" type="button" role="tab" aria-controls="email-registration" aria-selected="{{ $emailActive ? 'true' : 'false' }}">E-mail címmel</button>
         </div>
     @endif
     <div class="tab-content">
@@ -33,11 +33,11 @@
                 @csrf
                 <input type="hidden" name="registration_method" value="email">
                 <x-auth-input name="name" label="Név" autocomplete="name" />
-                <x-auth-input name="email" label="Emailcím" type="email" autocomplete="username" />
+                <x-auth-input name="email" label="E-mail cím" type="email" autocomplete="username" />
                 <x-auth-input name="password" label="Jelszó (legalább 8 karakter)" type="password" autocomplete="new-password" />
                 <x-auth-input name="password_confirmation" label="Jelszó megerősítése" type="password" autocomplete="new-password" />
                 <x-registration-consents />
-                <button class="btn btn-primary w-100" type="submit">Regisztráció emailcímmel</button>
+                <button class="btn btn-primary w-100" type="submit">Regisztráció e-mail címmel</button>
             </form>
         </div>
     </div>

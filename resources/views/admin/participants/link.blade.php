@@ -4,8 +4,8 @@
 <h1 class="h3">Fiók kapcsolása: {{ $participant->name }}</h1>
 <p>Válassz student fiókot. Foglalt fióknál hibát kapsz; automatikus összevonás nem történik. A jogosultság és a jóváhagyás nem változik.</p>
 <form method="GET" class="d-flex gap-2 mb-4">
-    <label for="search" class="visually-hidden">Fiók neve vagy emailcíme</label>
-    <input id="search" name="search" type="search" class="form-control" maxlength="255" value="{{ $search }}" placeholder="Fiók neve vagy emailcíme">
+    <label for="search" class="visually-hidden">Fiók neve vagy e-mail címe</label>
+    <input id="search" name="search" type="search" class="form-control" maxlength="255" value="{{ $search }}" placeholder="Fiók neve vagy e-mail címe">
     <button class="btn btn-outline-primary">Keresés</button>
 </form>
 <div class="table-responsive"><table class="table align-middle">

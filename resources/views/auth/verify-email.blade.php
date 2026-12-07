@@ -1,7 +1,7 @@
 @extends('layouts.app')
-@section('title', 'Emailcím megerősítése | '.config('app.public_name'))
+@section('title', 'E-mail cím megerősítése | '.config('app.public_name'))
 @section('content')
-<h1 class="h3">Erősítsd meg az emailcímedet</h1>
+<h1 class="h3">Erősítsd meg az e-mail címedet</h1>
 <p>A folytatáshoz kattints a regisztrációkor küldött levélben lévő linkre. Ezután admin jóváhagyás szükséges.</p>
 <form method="POST" action="{{ route('verification.send') }}">
     @csrf
