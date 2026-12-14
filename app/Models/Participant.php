@@ -13,6 +13,11 @@ class Participant extends Model
 {
     use SoftDeletes;
 
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
     public function attendances(): HasMany
     {
         return $this->hasMany(Attendance::class);

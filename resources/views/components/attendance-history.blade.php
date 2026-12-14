@@ -1,4 +1,4 @@
-@props(['sessions', 'admin' => false])
+@props(['sessions', 'admin' => false, 'balance' => null])
 
 <p class="fs-5">Összes részvétel: <strong>{{ $sessions->total() }} alkalom</strong></p>
 <p class="text-secondary small">A megtartott edzéseken rögzített, nem visszavont részvételek.</p>
@@ -10,6 +10,7 @@
                     <th scope="col">Időpont</th>
                     <th scope="col">Edzés</th>
                     <th scope="col">Helyszín</th>
+                    @if($balance !== null)<th scope="col">Elszámolás</th>@endif
                 </tr>
             </thead>
             <tbody>
@@ -26,9 +27,10 @@
                             @endif
                         </td>
                         <td>{{ $session->location }}</td>
+                        @if($balance !== null)<td>{{ $balance['session_settlements'][$session->id]['label'] ?? 'Rendezetlen alkalom' }}</td>@endif
                     </tr>
                 @empty
-                    <tr><td colspan="3">Ezen az oldalon nincs megjeleníthető részvétel.</td></tr>
+                    <tr><td colspan="{{ $balance !== null ? 4 : 3 }}">Ezen az oldalon nincs megjeleníthető részvétel.</td></tr>
                 @endforelse
             </tbody>
         </table>

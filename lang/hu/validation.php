@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'uuid' => 'A(z) :attribute érvényes azonosító legyen.',
+    'before_or_equal' => 'A(z) :attribute nem lehet későbbi, mint :date.',
     'accepted' => 'A(z) :attribute elfogadása kötelező.',
     'date_format' => 'A(z) :attribute dátumot és óra:perc értéket tartalmazzon (például 2026-11-05T18:00).',
     'enum' => 'A(z) :attribute értéke érvénytelen.',
@@ -14,7 +16,10 @@ return [
     'unique' => 'A(z) :attribute már használatban van.',
     'min' => ['numeric' => 'A(z) :attribute legalább :min legyen.', 'string' => 'A(z) :attribute legalább :min karakter legyen.'],
     'max' => ['numeric' => 'A(z) :attribute legfeljebb :max lehet.', 'string' => 'A(z) :attribute legfeljebb :max karakter lehet.'],
+    'custom' => ['occurred_on' => ['date_format' => 'A dátum ÉÉÉÉ-HH-NN formátumú legyen.']],
     'attributes' => [
+        'type' => 'típus', 'source' => 'forrás', 'occurred_on' => 'dátum', 'quantity' => 'alkalmak száma',
+        'void_reason' => 'érvénytelenítés indoka', 'notes' => 'megjegyzés', 'payments_page' => 'befizetési lista oldalszáma',
         'privacy_accepted' => 'adatkezelési tájékoztató', 'terms_accepted' => 'részvételi feltételek',
         'name' => 'név', 'email' => 'e-mail cím', 'password' => 'jelszó',
         'approval_status' => 'jóváhagyási állapot', 'per_page' => 'oldalméret', 'page' => 'oldalszám',

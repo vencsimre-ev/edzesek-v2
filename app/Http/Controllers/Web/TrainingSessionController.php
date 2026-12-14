@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Actions\CalculateParticipantBalance;
 use App\Actions\ManageAttendances;
 use App\Actions\ManageTrainingSessions;
 use App\Enums\TrainingSessionStatus;
@@ -49,13 +50,16 @@ class TrainingSessionController extends Controller
         return redirect()->route('admin.training-sessions.show', $trainingSession)->with('message', 'Az edzés létrehozva.');
     }
 
-    public function show(ShowTrainingSessionRequest $request, TrainingSession $trainingSession, ManageAttendances $attendances): View
+    public function show(ShowTrainingSessionRequest $request, TrainingSession $trainingSession, ManageAttendances $attendances, CalculateParticipantBalance $balances): View
     {
         $filters = $request->validated();
+        $roster = $attendances->paginate($trainingSession, 20, $request->integer('page', 1))->appends($filters);
+        $roster->load('trainingSession');
 
         return view('admin.training-sessions.show', [
             'trainingSession' => $trainingSession,
-            'attendances' => $attendances->paginate($trainingSession, 20, $request->integer('page', 1))->appends($filters),
+            'attendances' => $roster,
+            'paymentStates' => $balances->rosterStates($roster),
             'activeAttendanceCount' => $trainingSession->attendances()->whereNull('withdrawn_at')->count(),
             'participants' => $trainingSession->status === TrainingSessionStatus::Cancelled ? null
                 : $attendances->candidates($trainingSession, $filters['participant_search'] ?? null,

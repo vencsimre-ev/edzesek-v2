@@ -28,6 +28,11 @@ class Attendance extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
     public function events(): HasMany
     {
         return $this->hasMany(AttendanceEvent::class)->orderBy('id');

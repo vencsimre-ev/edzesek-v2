@@ -21,7 +21,7 @@
     <h2 class="h5">Résztvevők ({{ $activeAttendanceCount }} fő)</h2>
     <ul class="list-group mb-3">
         @forelse($attendances as $attendance)
-            <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <li class="list-group-item roster-row">
                 <span>
                     {{ $attendance->participant->name }}
                     <span class="small text-secondary">
@@ -31,32 +31,41 @@
                         @endif
                     </span>
                 </span>
-                @if($attendance->withdrawn_at)
-                    <span class="small text-secondary">Visszavonva: {{ $attendance->withdrawn_at->setTimezone(config('training.timezone'))->format('Y. m. d. H:i') }}</span>
-                    @if($trainingSession->status !== \App\Enums\TrainingSessionStatus::Cancelled && ! $attendance->participant->trashed())
-                        <form method="POST" action="{{ route('admin.training-sessions.attendances.restore', [$trainingSession, $attendance]) }}" data-attendance-restore>
+                <span class="small text-secondary">{{ $paymentStates[$attendance->id]['label'] }}</span>
+                @if($paymentStates[$attendance->id]['can_pay'])
+                    <form method="POST" action="{{ route('admin.training-sessions.attendances.settle', [$trainingSession, $attendance]) }}">
+                        @csrf
+                        <button class="btn btn-outline-success btn-sm">Befizetett {{ number_format(config('payments.single_price_huf'), 0, ',', ' ') }} Ft</button>
+                    </form>
+                @endif
+                <div class="roster-actions d-flex flex-wrap align-items-center gap-2">
+                    @if($attendance->withdrawn_at)
+                        <span class="small text-secondary">Visszavonva: {{ $attendance->withdrawn_at->setTimezone(config('training.timezone'))->format('Y. m. d. H:i') }}</span>
+                        @if($trainingSession->status !== \App\Enums\TrainingSessionStatus::Cancelled && ! $attendance->participant->trashed())
+                            <form method="POST" action="{{ route('admin.training-sessions.attendances.restore', [$trainingSession, $attendance]) }}" data-attendance-restore>
+                                @csrf
+                                <input type="hidden" name="participant_picker_open" value="{{ session('participant_picker_open', $participantSearch !== '' || $errors->any()) ? '1' : '0' }}">
+                                <input type="hidden" name="participant_search" value="{{ $participantSearch }}">
+                                <button class="btn btn-outline-success btn-sm">Visszaállítás a névsorba</button>
+                            </form>
+                        @endif
+                    @else
+                        <form method="POST" action="{{ route('admin.training-sessions.attendances.withdraw', [$trainingSession, $attendance]) }}" data-attendance-withdraw>
                             @csrf
                             <input type="hidden" name="participant_picker_open" value="{{ session('participant_picker_open', $participantSearch !== '' || $errors->any()) ? '1' : '0' }}">
                             <input type="hidden" name="participant_search" value="{{ $participantSearch }}">
-                            <button class="btn btn-outline-success btn-sm">Visszaállítás a névsorba</button>
+                            <button class="btn btn-outline-danger btn-sm">Részvétel visszavonása</button>
                         </form>
+                        @if($attendance->events->isEmpty() && $attendance->payments_count === 0)
+                            <form method="POST" action="{{ route('admin.training-sessions.attendances.destroy', [$trainingSession, $attendance]) }}" data-attendance-remove>
+                                @csrf @method('DELETE')
+                                <input type="hidden" name="participant_picker_open" value="{{ session('participant_picker_open', $participantSearch !== '' || $errors->any()) ? '1' : '0' }}">
+                                <input type="hidden" name="participant_search" value="{{ $participantSearch }}">
+                                <button class="btn btn-outline-danger btn-sm">Részvétel eltávolítása</button>
+                            </form>
+                        @endif
                     @endif
-                @else
-                    <form method="POST" action="{{ route('admin.training-sessions.attendances.withdraw', [$trainingSession, $attendance]) }}" data-attendance-withdraw>
-                        @csrf
-                        <input type="hidden" name="participant_picker_open" value="{{ session('participant_picker_open', $participantSearch !== '' || $errors->any()) ? '1' : '0' }}">
-                        <input type="hidden" name="participant_search" value="{{ $participantSearch }}">
-                        <button class="btn btn-outline-danger btn-sm">Részvétel visszavonása</button>
-                    </form>
-                    @if($attendance->events->isEmpty())
-                        <form method="POST" action="{{ route('admin.training-sessions.attendances.destroy', [$trainingSession, $attendance]) }}" data-attendance-remove>
-                            @csrf @method('DELETE')
-                            <input type="hidden" name="participant_picker_open" value="{{ session('participant_picker_open', $participantSearch !== '' || $errors->any()) ? '1' : '0' }}">
-                            <input type="hidden" name="participant_search" value="{{ $participantSearch }}">
-                            <button class="btn btn-outline-danger btn-sm">Részvétel eltávolítása</button>
-                        </form>
-                    @endif
-                @endif
+                </div>
                 @if($attendance->events->isNotEmpty())
                     <details class="w-100 small">
                         <summary>Előzmények</summary>

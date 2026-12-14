@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Actions\CalculateParticipantBalance;
 use App\Actions\ListAttendanceHistory;
+use App\Actions\ManageParticipantPayments;
 use App\Actions\ManageParticipants;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ListAttendanceHistoryRequest;
@@ -12,6 +14,7 @@ use App\Http\Requests\UpdateParticipantRequest;
 use App\Models\Participant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ParticipantController extends Controller
@@ -38,13 +41,17 @@ class ParticipantController extends Controller
         return redirect()->route('admin.participants.show', $participant)->with('message', 'A vendég résztvevő létrehozva.');
     }
 
-    public function show(ListAttendanceHistoryRequest $request, Participant $participant, ListAttendanceHistory $history): View
+    public function show(ListAttendanceHistoryRequest $request, Participant $participant, ListAttendanceHistory $history, CalculateParticipantBalance $balances, ManageParticipantPayments $payments): View
     {
         Gate::authorize('view', $participant);
         $participant->load('user');
 
         return view('admin.participants.show', [
             'participant' => $participant,
+            'balance' => $balances->calculate($participant),
+            'payments' => $payments->paginate($participant, 20, $request->integer('payments_page', 1), 'payments_page')->appends($request->validated()),
+            'paymentSubmissionId' => (string) Str::uuid(),
+            'today' => now(config('training.timezone'))->format('Y-m-d'),
             'sessions' => $history->paginate($participant, $request->validated()),
         ]);
     }

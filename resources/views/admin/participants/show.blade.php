@@ -2,6 +2,7 @@
 @section('title', 'Résztvevő részletei | '.config('app.public_name'))
 @section('content')
 <h1 class="h3">{{ $participant->name }}</h1>
+<x-account-balance :balance="$balance" />
 <dl class="row">
     <dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ $participant->email ?? '–' }}</dd>
     <dt class="col-sm-3">Telefon</dt><dd class="col-sm-9">{{ $participant->phone ?? '–' }}</dd>
@@ -20,9 +21,10 @@
 <section class="card mb-4" aria-labelledby="attendance-history-title">
     <div class="card-body">
         <h2 class="h4 mb-3" id="attendance-history-title">Edzésrészvételek</h2>
-        <x-attendance-history :sessions="$sessions" :admin="true" />
+        <x-attendance-history :sessions="$sessions" :admin="true" :balance="$balance" />
     </div>
 </section>
+@include('admin.participants.payments')
 <details class="mt-4">
     <summary class="text-secondary">Archiválás</summary>
     <form method="POST" action="{{ route('admin.participants.destroy', $participant) }}" class="mt-3">

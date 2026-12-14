@@ -7,6 +7,7 @@ use App\Http\Controllers\Web\GoogleAuthController;
 use App\Http\Controllers\Web\LinkParticipantUserController;
 use App\Http\Controllers\Web\MyAttendanceController;
 use App\Http\Controllers\Web\ParticipantController;
+use App\Http\Controllers\Web\PaymentController;
 use App\Http\Controllers\Web\TrainingSessionController;
 use App\Http\Middleware\EnsureGoogleConfigured;
 use Illuminate\Http\Request;
@@ -29,6 +30,9 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     Route::get('/sajat-edzeseim', [MyAttendanceController::class, 'index'])->name('my-attendances.index');
 
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::post('/participants/{participant}/payments', [PaymentController::class, 'store'])->name('participants.payments.store');
+        Route::post('/participants/{participant}/payments/{payment}/cancel', [PaymentController::class, 'cancel'])->scopeBindings()->name('participants.payments.cancel');
+        Route::post('/training-sessions/{trainingSession}/attendances/{attendance}/settle', [PaymentController::class, 'settle'])->scopeBindings()->name('training-sessions.attendances.settle');
         Route::resource('training-sessions.attendances', AttendanceController::class)
             ->parameters(['training-sessions' => 'trainingSession'])->scoped()->only(['store', 'destroy']);
         Route::post('/training-sessions/{trainingSession}/attendances/{attendance}/restore', [AttendanceController::class, 'restore'])

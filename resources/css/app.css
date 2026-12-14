@@ -449,3 +449,33 @@ body {
     color: #005445;
     text-decoration: underline;
 }
+
+.roster-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1rem;
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 992px) {
+    .roster-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 10rem minmax(0, 2fr);
+    }
+
+    .roster-actions {
+        grid-column: 4;
+    }
+
+    .roster-row > details {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .roster-row > span:first-child,
+    .roster-actions {
+        flex-basis: 100%;
+    }
+}

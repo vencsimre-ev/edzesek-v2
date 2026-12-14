@@ -1062,7 +1062,7 @@ Valódi cronból indított HTTP-futás még nem történt.
 A normál és Google-auth, admin/student szerepek, email-megerősítés, jóváhagyás,
 a Participant személytörzs, admin CRUD és session REST API továbbra is megvan.
 A személytörzs és az edzésenkénti Attendance-névsor külön fogalom. A manuális
-részvételkezelés elkészült; alkalomlevonást vagy bérletegyenleget még nem kezelünk. Reservation, bérletvásárlás,
+részvételkezelés elkészült; a később elkészült alkalomlevonást és bérletegyenleget a Befizetések és alkalomegyenleg fejezet írja le. Reservation, bérletvásárlás,
 fizetés és QR funkció nem készült. Az ezekhez eddig megbeszélt díjak és hozott
 alkalmak igényeit a következő szakasz rögzíti.
 
@@ -1448,20 +1448,10 @@ Nincs bérletlevonás, fizetés, QR, értesítő email vagy új ütemezés.
 Hivatalos háttér: [Laravel 13 session](https://laravel.com/framework/docs/13.x/session),
 [cache-lockok](https://laravel.com/framework/docs/13.x/cache#atomic-locks).
 
-### Későbbi résztvevői alkalom- és díjkezelés
+### Résztvevői alkalom- és díjkezelés
 
-Az edzés árának kivezetése után az alábbi üzleti igényeket külön egységben
-valósítjuk meg; ehhez most nem készültek táblák, egyenlegek vagy levonások:
-
-- Egyszeri alkalom jelenlegi díja: **2500 Ft**.
-- Tízalkalmas bérlet jelenlegi ára: **22 000 Ft**.
-- Másik teremből hozott, korábban megvásárolt alkalmak: résztvevőnként külön
-  mennyiség, például **3 alkalom**, ismert pénzérték nélkül.
-
-A résztvevőhöz a megvásárolt bérletek és a felhasználható alkalmak kapcsolódjanak,
-ne az edzéshez egyetlen kötelező ár. A hozott alkalmak pénzértéke ismeretlen,
-nem 0 Ft: ezért ezekhez nem rendelünk kitalált összeget. Az alkalomfelhasználás
-és a részvételek elszámolásának szabályai külön későbbi egységben készülnek el.
+A manuális befizetések, a hozott alkalmak és az automatikus elszámolás elkészült.
+Részletes használat és API-végpontok a **Befizetések és alkalomegyenleg** fejezetben.
 
 ## Adatok és titkos konfiguráció
 
@@ -1510,7 +1500,113 @@ A válasz az edzés azonosítóját, címét, helyszínét, kezdését, befejez�
 állapotát és létrehozási/módosítási időbélyegeit tartalmazza; résztvevői belső
 megjegyzést, fiókadatokat és más résztvevők adatait nem adja vissza.
 
-A bérletek és a fennmaradó alkalmak számítása még nem része ennek a funkciónak.
+A bérletek és a fennmaradó alkalmak a lent leírt alkalomegyenleggel együtt jelennek meg.
 Nincs új migráció. Az `AttendanceHistoryTest` külön tesztadatbázison ellenőrzi
 a szűrést, a sorrendet, a lapozást, az összesítést, a jogosultságokat és a
 felhasználók adatainak elkülönítését.
+
+
+## Befizetések és alkalomegyenleg
+
+Az admin a résztvevő adatlapján, az **Edzésrészvételek** alatti **Befizetések és hozott alkalmak** résznél
+közvetlenül látható űrlapon rögzíthet tételeket. A dátum és a forrás kötelező, a belső megjegyzés opcionális.
+Az összeget és az alkalomszámot a szerver állítja be:
+
+| Típus | Alkalom | Összeg |
+| --- | ---: | ---: |
+| Egyszeri befizetés | 1 | 2 500 Ft |
+| Tízalkalmas bérlet | 10 | 22 000 Ft |
+| Korábbról hozott alkalmak | Admin által megadott pozitív mennyiség | Ismeretlen (`null`), nem 0 Ft |
+
+Bérlet csak regisztrált felhasználói fiókhoz kapcsolt, aktív résztvevőnek
+rögzíthető; ezt a szerver is ellenőrzi. Az egyszeri és hozott alkalmak vendégnek
+is rögzíthetők. A forrás például „készpénzes befizetés” vagy a korábbi terem neve.
+A rögzítő admin és a létrehozási/módosítási időbélyegek megmaradnak.
+
+### Egyenleg és automatikus elszámolás
+
+Az admin résztvevői adatlapjának és a **Saját edzéseim** oldalnak a tetején
+kiemelten látható a **Felhasználható** és **Felhasznált** alkalomszám. A
+**Rendezetlen** mező csak akkor jelenik meg, ha ténylegesen maradt fedezetlen
+részvétel. A befizetések és hozott alkalmak listája mindkét oldalon lapozható;
+a felhasználó a saját tételeit látja, a belső megjegyzések és érvénytelenítési
+indokok nélkül. Az edzésrészvételi listában az elszámolás forrástípusa is látszik.
+
+Egy megtartott (`completed`), nem visszavont részvétel egy alkalmat használ fel.
+A jóváírások dátum, majd azonosító szerint, a részvételek edzéskezdés, majd
+edzésazonosító szerint növekvő sorrendben számolódnak el. Az új bérlet/jóváírás
+azonnal rendezi a korábbi fedezetlen alkalmakat is. Például 2 rendezetlen edzés
+után egy tízalkalmas bérlet: 2 felhasznált, 8 felhasználható, 0 rendezetlen.
+A tervezett edzés általában nem használ fel alkalmat. Visszavonás után az
+alkalom újra felhasználható, visszaállításkor ismét elszámolódik. Elmaradt edzés
+nem fogyaszt alkalmat. Az egyenleget és a hozzárendeléseket közös
+`CalculateParticipantBalance` action számolja az aktuális adatokból; nincs
+külön frissítendő, elavulható egyenlegmező vagy többször lefutó levonás.
+A korábbi tételek javítása ezért a jelenlegi hozzárendeléseket is újraszámítja.
+
+Az elszámolás minden rögzített, megtartott edzés aktív részvételét figyelembe veszi.
+A két díj és a bérlet alkalomszáma a `config/payments.php` fájlban állítható;
+a már rögzített tételek összegét és mennyiségét egy későbbi árváltozás nem írja át.
+Nincs lejárati idő vagy online fizetés.
+
+### Egyszeri fizetés a névsorból
+
+A névsorban a nevek, fizetési állapotok és műveletek asztali nézetben azonos oszlopokba igazodnak.
+
+Az admin edzésadatlapján a résztvevő melletti **Befizetett 2 500 Ft** gomb az
+adott részvételhez rögzíti az egyszeri befizetést. Dátuma a mai budapesti nap,
+forrása „Edzés névsorában rögzített egyszeri befizetés”. A gomb helyén a rendezett
+állapot látszik, az ismételt beküldés nem hoz létre új befizetést. A már más
+jóváírásból rendezett részvételhez nem rögzíthető még egyszer ilyen befizetés.
+Tervezett edzésnél az adott alkalmat félretesszük (**Előre befizetett edzésre
+félretéve**), és csak a megtartott állapot használja fel; visszavonásnál felszabadul.
+A konkrét részvételre befizetett alkalom elsőbbséget élvez az általános bérlethez
+képest.
+
+Téves rögzítés a résztvevő adatlapján, kötelező indokkal **érvényteleníthető**.
+A tétel megmarad, de nem ad alkalmat; az egyenleg újraszámolódik. Ez nyilvántartási
+javítás, nem tényleges pénzvisszatérítés. Befizetési előzménnyel rendelkező részvétel
+nem törölhető, de visszavonható. A résztvevő archiválása megőrzi a befizetéseket
+és a kapcsolt felhasználó saját egyenlegének olvasási lehetőségét.
+
+### REST API és jogosultságok
+
+| Végpont | Jogosultság / művelet |
+| --- | --- |
+| GET `/api/v1/me/balance` | Megerősített, jóváhagyott felhasználó saját egyenlege |
+| GET `/api/v1/me/payments` | Saját tételek, lapozva |
+| GET `/api/v1/participants/{participant}/balance` | Admin: résztvevő egyenlege |
+| GET `/api/v1/participants/{participant}/payments` | Admin: tételek, lapozva |
+| POST `/api/v1/participants/{participant}/payments` | Admin: új tétel |
+| POST `/api/v1/participants/{participant}/payments/{payment}/cancel` | Admin: érvénytelenítés |
+| POST `/api/v1/training-sessions/{trainingSession}/attendances/{attendance}/settle` | Admin: egyszeri befizetés az adott részvételhez |
+
+A létrehozás mezői: `type` (`single`, `pass`, `carryover`), `occurred_on`
+(dátum, nem jövőbeli), `source` (legfeljebb 255 karakter), `quantity` (csak
+hozott alkalmaknál kötelező, 1–10000), opcionális `notes` és kötelező UUID
+`submission_id`. Az ismételt azonos beküldés ugyanazt a tételt adja vissza;
+más tartalom ugyanazzal az azonosítóval 409-es konfliktus. Érvénytelenítésnél
+`void_reason` szükséges. A gyorsbefizetésnek nincs kötelező kérésmezője.
+A táblázatban szereplő adminműveletekhez megerősített, jóváhagyott adminfiók
+szükséges, a webes POST műveletek CSRF-védettek. A JSON-válaszok explicit
+JsonResource mezőlistákat használnak. A lista `page` és `per_page` paramétert
+fogad (alapértelmezés 20, maximum 100). A saját végpontok kizárólag a kapcsolt
+résztvevőből dolgoznak, más résztvevő azonosítójával nem lehet adatot lekérni.
+A webes lapokon a részvételi lista `page`, a befizetési lista `payments_page`
+paraméterrel egymástól függetlenül lapozható.
+
+### Telepítés és ellenőrzés
+
+Az új `payments` tábla hozzáadásához frissítéskor `php artisan migrate` szükséges.
+A migráció meglévő részvételt nem módosít és nem hoz létre minta-befizetéseket.
+A tesztek külön memóriabeli SQLite-adatbázist használnak:
+
+```bash
+php artisan test --filter=ParticipantPaymentsTest
+npm run build
+```
+
+A tesztek az összegeket, dátumot/forrást, a regisztrációhoz kötött bérletet,
+a korábbi tartozás elszámolását, a sorrendet, az ismételt beküldést, a konkrét
+részvétel rendezését, az érvénytelenítést, a visszavonást/visszaállítást,
+a lapozást és a web/API jogosultságokat ellenőrzik.

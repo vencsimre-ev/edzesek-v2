@@ -25,7 +25,7 @@ class ManageAttendances
 {
     public function paginate(TrainingSession $session, int $perPage = 20, int $page = 1): LengthAwarePaginator
     {
-        return $session->attendances()->with(['participant:id,name,deleted_at', 'creator:id,name', 'events.performer:id,name'])
+        return $session->attendances()->withCount('payments')->with(['participant:id,name,deleted_at', 'creator:id,name', 'events.performer:id,name'])
             ->orderBy('id')->paginate($perPage, ['*'], 'page', $page);
     }
 
@@ -74,9 +74,9 @@ class ManageAttendances
     public function remove(TrainingSession $session, Attendance $attendance): void
     {
         abort_unless($attendance->training_session_id === $session->id, 404);
-        if (! Attendance::query()->whereKey($attendance->id)->whereNull('withdrawn_at')->whereDoesntHave('events')->delete()) {
+        if (! Attendance::query()->whereKey($attendance->id)->whereNull('withdrawn_at')->whereDoesntHave('events')->whereDoesntHave('payments')->delete()) {
             Attendance::query()->findOrFail($attendance->id);
-            throw new ConflictHttpException('A részvételi előzmény megmarad, nem törölhető.');
+            throw new ConflictHttpException('A részvételi vagy befizetési előzmény megmarad, nem törölhető.');
         }
     }
 

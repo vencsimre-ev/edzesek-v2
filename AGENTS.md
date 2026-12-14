@@ -45,13 +45,14 @@
 
 ## Megvalósítás
 
+- Ha a kérés vagy valamelyik üzleti szabály nem világos, kérdezz rá röviden, mielőtt megvalósítod.
 - Először vizsgáld meg a repository aktuális állapotát és konvencióit.
 - Az adott Laravel-verzió hivatalos dokumentációját használd.
 - Az üzleti szabályok service/action osztályokban legyenek.
 - A controllerek maradjanak rövidek.
 - A validációhoz használd a Laravel és Fortify meglévő megoldásait.
 - A jogosultságokat szerveroldalon ellenőrizd.
-- Egyszerű, működő megoldásra törekedj; ne építs szükségtelen absztrakciókat.
+- Válaszd a legegyszerűbb megoldást, amely teljesíti a kérést. Kerüld a felesleges beállításokat, szabályokat és absztrakciókat.
 - Kis, külön átnézhető egységekben dolgozz.
 - A felület, a README és a munkáról adott magyarázat legyen magyar.
 - A kódnevek és a commitüzenetek legyenek angolul.
@@ -65,6 +66,14 @@
 - Az SQLite-adatbázist ne commitold.
 - Tesztekben, factorykban és seederekben kizárólag mintaadat legyen.
 - A tesztek külön tesztadatbázist használjanak.
+- Helyi fejlesztői és szerveres környezetben migrációt, cronfeladatot vagy
+  hasonló műveletet (például a heti edzések szinkronizálását) csak akkor
+  futtass, ha a felhasználó kifejezetten az adott művelet végrehajtását kéri.
+  Ez a közvetlen parancsra, az API-hívásra és a Tinkerből indított futtatásra is vonatkozik.
+- A „hogyan futtassam?” vagy „lokálisan hogyan rögzítsem a következő alkalmakat?”
+  kérésre adj kézzel követhető lépéseket. Mutasd meg a parancsot, hol kell
+  futtatni, mit változtat meg, miből látszik a siker, és mi tér el a szerveren.
+  A futtatást ilyenkor hagyd a felhasználóra.
 - Ne futtass migrate:fresh, adatbázistörlést vagy más adatvesztéssel
   járó parancsot a meglévő helyi adatbázison.
 - Más projektek Docker-konténereit és konfigurációját ne módosítsd.

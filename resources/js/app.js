@@ -34,3 +34,17 @@ if (checkInForm) {
         });
     }
 }
+
+for (const form of document.querySelectorAll('[data-payment-form]')) {
+    const type = form.querySelector('[data-payment-type]');
+    const quantityGroup = form.querySelector('[data-payment-quantity]');
+    const quantity = quantityGroup.querySelector('input');
+    const updateQuantity = () => {
+        const carried = type.value === 'carryover';
+        quantityGroup.hidden = !carried;
+        quantity.disabled = !carried;
+        quantity.required = carried;
+    };
+    type.addEventListener('change', updateQuantity);
+    updateQuantity();
+}
