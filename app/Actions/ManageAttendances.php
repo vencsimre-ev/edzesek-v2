@@ -12,7 +12,6 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -126,17 +125,16 @@ class ManageAttendances
 
     public function checkInPage(?int $selectedId, ?User $user, Session $browser): array
     {
-        $sessions = $this->checkInSessions()->orderBy('starts_at')->orderBy('id')->get();
-        $participant = $user?->participant()->withTrashed()->first();
-        $selected = $selectedId === null ? $this->nearestSession($sessions) : $sessions->firstWhere('id', $selectedId);
-        if ($selectedId !== null && ! $selected) {
+        $selected = $this->nextCheckInSession();
+        if ($selectedId !== null && $selectedId !== $selected?->id) {
             throw ValidationException::withMessages(['training_session_id' => 'Ez az edzés most nem választható.']);
         }
 
+        $participant = $user?->participant()->withTrashed()->first();
         $attendance = $selected && $participant ? $selected->attendances()->where('participant_id', $participant->id)->first() : null;
 
         return [
-            'sessions' => $sessions,
+            'sessions' => collect($selected ? [$selected] : []),
             'selected' => $selected,
             'name' => $user?->name,
             'already_recorded' => $attendance !== null,
@@ -156,8 +154,8 @@ class ManageAttendances
                 403, 'A fiókhoz nem tartozik aktív résztvevő. Kérj segítséget az edzőtől.');
 
             $result = DB::transaction(function () use ($data, $user, $participant, $key) {
-                $selected = $this->checkInSessions()->whereKey($data['training_session_id'])->first();
-                if (! $selected) {
+                $selected = $this->nextCheckInSession();
+                if ($selected?->id !== (int) $data['training_session_id']) {
                     throw ValidationException::withMessages(['training_session_id' => 'Ez az edzés most nem választható.']);
                 }
                 $attendance = $participant ? $selected->attendances()->where('participant_id', $participant->id)->first() : null;
@@ -232,19 +230,9 @@ class ManageAttendances
         }
     }
 
-    private function nearestSession(Collection $sessions): ?TrainingSession
+    private function nextCheckInSession(): ?TrainingSession
     {
-        $now = now();
-
-        return $sessions->sort(function (TrainingSession $a, TrainingSession $b) use ($now) {
-            $aRunning = $a->starts_at->lte($now) && $a->ends_at->gt($now);
-            $bRunning = $b->starts_at->lte($now) && $b->ends_at->gt($now);
-
-            return ($bRunning <=> $aRunning)
-                ?: (abs($a->starts_at->diffInSeconds($now)) <=> abs($b->starts_at->diffInSeconds($now)))
-                ?: ($b->starts_at <=> $a->starts_at)
-                ?: ($a->id <=> $b->id);
-        })->first();
+        return $this->checkInSessions()->orderBy('starts_at')->orderBy('id')->first();
     }
 
     private function checkInKey(Session $browser): string

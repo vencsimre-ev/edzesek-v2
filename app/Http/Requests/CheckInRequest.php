@@ -9,6 +9,8 @@ use Illuminate\Validation\Rule;
 
 class CheckInRequest extends FormRequest
 {
+    protected $redirectRoute = 'check-in.index';
+
     public function authorize(): bool
     {
         $user = $this->user();

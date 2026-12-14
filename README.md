@@ -1324,36 +1324,29 @@ jön. Elmaradt edzés mellett **Elmarad** felirat látható, részvételi gomb n
 fix, nagyjából négy alkalomnyi magasságig látszik, a többi függőlegesen
 görgethető, billentyűzettel is. Nincs JavaScriptes magasságszámítás.
 
-A **Részt veszek!** gomb az adott edzés
-`/edzesre-jottem?training_session_id=...` oldalára visz. A lenyílóban már ez az
-edzés van kiválasztva, külön kiválasztás nélkül beküldhető a meglévő űrlap.
-A kattintás önmagában nem ment részvételt. A meglévő fiókállapot-, CSRF-,
-edzésválasztási és 60 másodperces szabályok továbbra is érvényesek.
+A főoldali edzéslistában a részvételi gomb ideiglenesen rejtve van.
 Belépve a saját edzések mellett **Résztvevőként rögzítve**, visszavonás után
-**Részvétel visszavonva** jelzés látható. Ezeknél a **Részvételem** gomb nyitja
-meg a kiválasztott edzés részvételi oldalát. A publikus listában mások névsora
-és belső elmaradási indok nem jelenik meg; vendégnek saját részvételi jelzés sincs.
+**Részvétel visszavonva** jelzés látható. A publikus lista a saját részvétel
+állapotát mutatja.
 
 A statikus referenciaoldal érintetlen maradt; a fotó helyi másolata
 `public/images/vencsimi.jpg`. A dizájn stílusai elkülönülnek az adminfelülettől. A belépés, regisztráció és
 az **Edzésre jöttem** oldal is a főoldal zöld–barack színvilágát és kerekített
 kártyáját használja, közös publikus Blade-layouttal. Az űrlapok működése változatlan.
+A háttér rövid tartalom mellett is kitölti a teljes ablakot, a színes körök egyszer jelennek meg.
 
 ### Résztvevői „Edzésre jöttem” oldal
 
-A fejlécből és a főoldali edzéslistából elérhető:
+A fejlécből elérhető:
 `GET /edzesre-jottem`. A korábbi Bootstrap-felület egyszerű névmezőjét és
 visszajelzését követi, Google Spreadsheet helyett a meglévő Participant és
 Attendance rekordokba ment. Az eredeti alkalmazást nem módosítja.
 
 - A felső részen az edzés dátuma, kezdése–befejezése és helyszíne látszik.
-- Az aktuális helyi naptól a következő 8 hét kezdési időpontjai közül
-  választhatunk, a határokat beleértve, elmaradt edzés nélkül. A főoldali lista,
-  a lenyíló és a publikus API ugyanazt az alsó dátumhatárt használja: tegnapi
-  edzés már nem választható, kézzel megadott azonosítóval sem. A mai alkalom
-  a befejezése után is megmarad éjfélig. A már folyamatban lévő az
-  alapérték; egyébként a kezdés szerint legközelebbi, holtversenyben a későbbi.
-  Másik edzés a lenyíló listából a **Kiválasztás** gombbal választható.
+- A lenyílóban az aktuális budapesti naptól számított nyolchetes időszak
+  első, el nem maradt edzése választható. Az aznapi alkalom a befejezése
+  után is választható marad éjfélig. Éjféltől a következő edzés jelenik meg.
+  Ugyanez a szabály érvényes a részvétel beküldésekor és a publikus API-n.
 - Vendégnek csak név kell: új Participant készül User-fiók nélkül. Névazonosság
   alapján senkit nem kapcsolunk össze. Az új személy és részvétel közös
   tranzakcióban mentődik. A régi űrlaphoz hasonlóan a böngésző megjegyezheti a

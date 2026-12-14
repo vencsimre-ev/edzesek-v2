@@ -47,7 +47,7 @@ class CheckInController extends Controller
     {
         $result = $attendances->withdraw($request->validated(), $request->user(), $request->session());
 
-        return redirect()->route('check-in.index', ['training_session_id' => $result['selected']->id])
+        return redirect()->route('check-in.index')
             ->with('message', $result['message']);
     }
 }
