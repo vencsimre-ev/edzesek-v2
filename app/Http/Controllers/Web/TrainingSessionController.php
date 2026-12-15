@@ -28,7 +28,7 @@ class TrainingSessionController extends Controller
         $filters = $request->validated();
         $paginator = $sessions->paginate($filters);
         $paginator->load(['attendances' => fn ($query) => $query->whereNull('withdrawn_at')->select(['id', 'training_session_id', 'participant_id']),
-            'attendances.participant:id,name,deleted_at']);
+            'attendances.participant:id,name,user_id,deleted_at', 'attendances.participant.user:id,nickname']);
 
         return view('admin.training-sessions.index', [
             'sessions' => $paginator,

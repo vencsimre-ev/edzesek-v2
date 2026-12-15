@@ -4,6 +4,8 @@ namespace App\Actions;
 
 use App\Models\Participant;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 
 class ManageParticipants
 {
@@ -29,9 +31,15 @@ class ManageParticipants
 
     public function update(Participant $participant, array $data): Participant
     {
-        $participant->update($data);
+        return DB::transaction(function () use ($participant, $data) {
+            $participant->update(Arr::except($data, 'nickname'));
 
-        return $participant;
+            if (array_key_exists('nickname', $data)) {
+                $participant->user()->update(['nickname' => $data['nickname']]);
+            }
+
+            return $participant;
+        });
     }
 
     public function archive(Participant $participant): void

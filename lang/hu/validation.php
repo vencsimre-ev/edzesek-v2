@@ -21,7 +21,7 @@ return [
         'type' => 'típus', 'source' => 'forrás', 'occurred_on' => 'dátum', 'quantity' => 'alkalmak száma',
         'void_reason' => 'érvénytelenítés indoka', 'notes' => 'megjegyzés', 'payments_page' => 'befizetési lista oldalszáma',
         'privacy_accepted' => 'adatkezelési tájékoztató', 'terms_accepted' => 'részvételi feltételek',
-        'name' => 'név', 'email' => 'e-mail cím', 'password' => 'jelszó',
+        'name' => 'név', 'nickname' => 'becenév', 'email' => 'e-mail cím', 'password' => 'jelszó',
         'approval_status' => 'jóváhagyási állapot', 'per_page' => 'oldalméret', 'page' => 'oldalszám',
         'password_confirmation' => 'jelszó megerősítése', 'token' => 'visszaállító kód',
         'participant_id' => 'résztvevő', 'participant_search' => 'névkeresés',

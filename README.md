@@ -531,6 +531,9 @@ A név melletti kis ikon jelzi a kapcsolt bejelentkezési fiókot. Telefonszám 
 külön fiókoszlop nincs; név, email és telefonszám alapján továbbra is kereshető,
 lapozott. Új vendég létrehozható; a részletek oldalon szerkesztés és
 fiókkapcsolás érhető el, az archiválás egy visszafogott, lenyitható művelet.
+A kapcsolt fiókhoz a résztvevő szerkesztőoldalán megadható a **Becenév** mező.
+Az admin **Edzések** listája ezt mutatja a résztvevő neve helyett, ha ki van töltve.
+A mezőt a `php artisan migrate` adja hozzá a felhasználók táblájához.
 Az edzésenkénti részvételek az edzés adatlapján, külön Attendance-névsorban kezelhetők.
 A név/email/telefon keresés részszövegre keres, a `%` és `_` karaktert szó szerint kezeli.
 Az SQLite beépített `lower()` függvénye az ASCII betűknél kis-/nagybetűfüggetlen;

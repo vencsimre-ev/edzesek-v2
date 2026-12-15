@@ -4,11 +4,13 @@ namespace Tests\Feature;
 
 use App\Enums\ApprovalStatus;
 use App\Enums\TrainingSessionStatus;
+use App\Models\Participant;
 use App\Models\TrainingSession;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -64,6 +66,33 @@ class TrainingSessionWebTest extends TestCase
                 ->assertDontSee('budapesti idő')->assertDontSee('0.000001');
         }
         $this->assertDatabaseCount('training_sessions', 0);
+    }
+
+    public function test_admin_can_edit_the_linked_account_nickname_shown_in_the_training_list(): void
+    {
+        $training = $this->training();
+        $student = User::factory()->create();
+        $participant = $student->participant()->create(['name' => 'Teljes minta név']);
+        $guest = Participant::create(['name' => 'Minta vendég név']);
+        DB::table('attendances')->insert([
+            ['training_session_id' => $training->id, 'participant_id' => $participant->id, 'created_by' => $this->admin->id],
+            ['training_session_id' => $training->id, 'participant_id' => $guest->id, 'created_by' => $this->admin->id],
+        ]);
+
+        $edit = route('admin.participants.edit', $participant);
+        $update = route('admin.participants.update', $participant);
+        $list = route('admin.training-sessions.index');
+
+        $this->get($edit)->assertOk()->assertSee('Becenév');
+        $this->get(route('admin.participants.edit', $guest))->assertOk()->assertDontSee('Becenév');
+        $this->patch($update, ['nickname' => '  MintaBecenév  '])->assertRedirect();
+        $this->assertSame('MintaBecenév', $student->fresh()->nickname);
+        $this->get($list)->assertOk()->assertSee('MintaBecenév')->assertSee('Minta vendég név')->assertDontSee('Teljes minta név');
+
+        $this->from($edit)->patch($update, ['nickname' => str_repeat('a', 256)])->assertSessionHasErrors('nickname');
+        $this->patch($update, ['nickname' => ''])->assertRedirect();
+        $this->assertNull($student->fresh()->nickname);
+        $this->get($list)->assertOk()->assertSee('Teljes minta név')->assertDontSee('MintaBecenév');
     }
 
     public function test_web_creation_converts_budapest_time_and_shows_hungarian_details(): void

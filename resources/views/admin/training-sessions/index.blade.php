@@ -46,7 +46,8 @@
                 <div class="small fw-semibold">{{ $session->attendances->count() }} fő</div>
                 <div class="small text-secondary">
                     @foreach($session->attendances as $attendance)
-                        {{ $attendance->participant->name }}@if(!$loop->last), @endif
+                        @php($nickname = $attendance->participant->user?->nickname)
+                        {{ filled($nickname) ? $nickname : $attendance->participant->name }}@if(!$loop->last), @endif
                     @endforeach
                 </div>
             </td>

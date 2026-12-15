@@ -59,6 +59,7 @@ class ParticipantController extends Controller
     public function edit(Participant $participant): View
     {
         Gate::authorize('update', $participant);
+        $participant->load('user:id,nickname');
 
         return view('admin.participants.form', compact('participant'));
     }
