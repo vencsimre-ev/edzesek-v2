@@ -311,7 +311,6 @@ body {
 .landing-session time { font-weight: 700; color: #263b37; }
 .landing-session .landing-email-button { min-height: 40px; padding: 8px 14px; font-size: 14px; }
 .landing-session-location { margin-top: 4px; color: #687773; font-size: 14px; }
-.landing-cancelled { color: #92402d; font-weight: 700; }
 @media (max-width: 650px) { .landing-grid { grid-template-columns: 1fr; } }
 
 .public-form-card {
@@ -479,14 +478,14 @@ body {
 }
 
 /* Adminisztráció – edzések és résztvevők */
-.admin-list {
+.admin-list, .participant-detail {
     max-width: 1120px;
     margin-inline: auto;
     color: #203439;
 }
 
-.admin-list .btn { border-radius: .55rem; }
-.admin-list .btn-primary {
+.admin-list .btn, .participant-detail .btn { border-radius: .55rem; }
+.admin-list .btn-primary, .participant-detail .btn-primary {
     --bs-btn-bg: #006b57;
     --bs-btn-border-color: #006b57;
     --bs-btn-hover-bg: #005445;
@@ -605,3 +604,21 @@ body {
     .admin-list .list-link { font-size: .94rem; }
     .admin-list .list-state::before { display: none; }
 }
+
+/* Tanítvány adatlap és részvételi előzmények */
+.participant-initial { width: 3rem; height: 3rem; font-size: 1.15rem; }
+.participant-info dt { color: #52646b; font-size: .9rem; }
+.participant-info dd { overflow-wrap: anywhere; }
+.participant-detail .table {
+    --bs-table-color: #25393e;
+    --bs-table-border-color: #e6ebed;
+}
+.participant-detail .table th { background: #f3f6f7; color: #52646b; }
+.participant-detail .table :is(th, td) { padding: .85rem; }
+.attendance-history { border: 1px solid #dce4e5; border-radius: .75rem; overflow: hidden; }
+.attendance-history > :first-child { border-top: 0; }
+.attendance-entry { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .75rem 1rem; }
+.attendance-entry > div { flex: 1 1 12rem; min-width: 0; }
+.attendance-settlement { white-space: normal; max-width: 100%; }
+.attendance-settlement::before { flex: none; }
+.list-state.is-unsettled { color: #a13731; background: #ffebe8; }

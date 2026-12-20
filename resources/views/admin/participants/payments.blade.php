@@ -1,5 +1,5 @@
-<section class="card mb-4" aria-labelledby="payments-title">
-    <div class="card-body">
+<section class="list-panel mb-4" aria-labelledby="payments-title">
+    <div class="p-3 p-md-4">
         <h2 class="h4 mb-3" id="payments-title">Befizetések és hozott alkalmak</h2>
         <h3 class="h5">Befizetés / hozott alkalmak rögzítése</h3>
         <form method="POST" action="{{ route('admin.participants.payments.store', $participant) }}" class="mt-3" data-payment-form>

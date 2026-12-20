@@ -64,6 +64,8 @@ class AttendanceHistoryTest extends TestCase
         $this->attendance($this->participant(), 'Más résztvevő edzése');
 
         $this->actingAs($this->admin)->get('/admin/participants/'.$participant->id)->assertOk()
+            ->assertSee('Tanítvány adatai')->assertSee('Tanítványok')
+            ->assertSee('attendance-entry session-entry')->assertSee('attendance-settlement is-unsettled')
             ->assertSee('2 alkalom')->assertSeeInOrder([$new->title, $old->title])
             ->assertSee(route('admin.training-sessions.show', $new))
             ->assertDontSee('Visszavont mintaedzés')->assertDontSee('Tervezett mintaedzés')
@@ -85,7 +87,7 @@ class AttendanceHistoryTest extends TestCase
         $this->actingAs($user)->get('/sajat-edzeseim?participant_id='.$other->id)->assertOk()
             ->assertSee('1 alkalom')->assertSee($own->title)->assertDontSee('Másik felhasználó edzése')
             ->assertDontSee('Visszavont saját edzés')->assertDontSee('PRIVATE_SAMPLE_NOTE')
-            ->assertDontSee(route('admin.training-sessions.show', $own));
+            ->assertDontSee('Tanítványok')->assertDontSee(route('admin.training-sessions.show', $own));
         $response = $this->getJson('/api/v1/me/attendances?participant_id='.$other->id)->assertOk()
             ->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $own->id);
         $this->assertSame(['id', 'title', 'location', 'starts_at', 'ends_at', 'status', 'created_at', 'updated_at'],

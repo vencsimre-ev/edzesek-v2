@@ -1,9 +1,9 @@
 @extends('layouts.app')
-@section('title', 'Résztvevők | '.config('app.public_name'))
+@section('title', 'Tanítványok | '.config('app.public_name'))
 @section('content')
 <div class="admin-list">
 <header class="d-flex align-items-center justify-content-between gap-2 mb-3">
-    <h1 class="h3 fw-bold mb-0">Résztvevők <span class="list-total">{{ $participants->total() }}</span></h1>
+    <h1 class="h3 fw-bold mb-0">Tanítványok <span class="list-total">{{ $participants->total() }}</span></h1>
     <a class="btn btn-primary" href="{{ route('admin.participants.create') }}"><span aria-hidden="true">＋</span> Új vendég</a>
 </header>
 <div class="list-panel mb-3">

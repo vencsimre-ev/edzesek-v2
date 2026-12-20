@@ -87,7 +87,8 @@ class CheckInTest extends TestCase
         $this->training('2027-02-04 18:00', '2027-02-04 20:00', ['location' => 'Távoli minta helyszín']);
 
         $this->get('/')->assertOk()->assertSee('Mászóedzések a Fless!Budában')->assertSee('Rólam')
-            ->assertSee('Minta következő helyszín')->assertSee('Elmarad')->assertDontSee('Részt veszek!')
+            ->assertSee('Minta következő helyszín')->assertSee('class="list-state is-cancelled">Elmarad</span>', false)
+            ->assertDontSee('Részt veszek!')
             ->assertDontSee(route('check-in.index', ['training_session_id' => $current->id]))
             ->assertDontSee(route('check-in.index', ['training_session_id' => $next->id]))
             ->assertSee(route('login'))->assertSee('images/vencsimi.jpg')

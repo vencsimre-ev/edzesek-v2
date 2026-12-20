@@ -524,7 +524,7 @@ rekord mellé sem készít másodikat. Nem használ személyes adatot migráció
 
 ### Adminfelület
 
-A kezdőoldal **Résztvevők** gombja a `/admin/participants` oldalra vezet.
+Az **Adminisztráció** menü **Tanítványok** pontja a `/admin/participants` oldalra vezet.
 Verified + approved + admin szükséges, szerveroldali middleware és policy védi.
 A névre kattintva nyílik meg az adatlap. A körben a keresztnév első két betűje
 látszik. A lista az utolsó névtagot tekinti keresztnévnek, kivéve, ha az első
@@ -1326,7 +1326,8 @@ az edzéseket, résztvevőket és jóváhagyásokat. A bemutatkozó oldal bejele
 A **Következő edzések** adatbázisból, időrendben mutatja az aktuális helyi
 naptól a következő nyolc hétig kezdődő alkalmakat. A mai edzés a befejezése
 után is látszik éjfélig; másnap már nem jelenik meg a főoldali listában. A dátum, időpont és helyszín az edzésrekordból
-jön. Elmaradt edzés mellett **Elmarad** felirat látható, részvételi gomb nincs.
+jön. Elmaradt edzés mellett az adminlistával egyező, piros, lekerekített
+**Elmarad** állapotjelző látható, részvételi gomb nincs.
 Üres listánál érthető üzenet jelenik meg; nincs statikus mintadátum. A lista
 fix, nagyjából négy alkalomnyi magasságig látszik, a többi függőlegesen
 görgethető, billentyűzettel is. Nincs JavaScriptes magasságszámítás.
@@ -1471,7 +1472,10 @@ A publikus név és dátummező Laravel-megoldásai: [konfiguráció](https://la
 
 Az admin résztvevői adatlapján (`/admin/participants/{participant}`) az
 **Edzésrészvételek** rész megmutatja a résztvevő megtartott edzéseit és az
-összes alkalomszámot. Az edzés címe az admin edzésadatlapjára vezet.
+összes alkalomszámot. Az adatlap kártyákba rendezi a tanítvány adatait,
+részvételeit és befizetéseit. Az edzésrészvételek dátumkiemeléses,
+mobilon is tördelődő listában jelennek meg, az elszámolást színes állapotjelző
+mutatja. A dátum és az edzés címe az admin edzésadatlapjára vezet.
 
 A jóváhagyott, megerősített emailcímű felhasználó a fejléc **Saját edzéseim**
 linkjén (`/sajat-edzeseim`) látja a saját listáját és az összes alkalomszámát.

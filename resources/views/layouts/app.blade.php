@@ -27,7 +27,7 @@
                             <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Adminisztráció</button>
                             <ul class="dropdown-menu">
                                 <li><a class="dropdown-item" href="{{ route('admin.training-sessions.index') }}">Edzések</a></li>
-                                <li><a class="dropdown-item" href="{{ route('admin.participants.index') }}">Résztvevők</a></li>
+                                <li><a class="dropdown-item" href="{{ route('admin.participants.index') }}">Tanítványok</a></li>
                                 <li><a class="dropdown-item" href="{{ route('admin.approvals.index') }}">Jóváhagyások</a></li>
                             </ul>
                         </div>

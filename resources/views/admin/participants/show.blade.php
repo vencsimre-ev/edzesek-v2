@@ -1,9 +1,18 @@
 @extends('layouts.app')
-@section('title', 'Résztvevő részletei | '.config('app.public_name'))
+@section('title', 'Tanítvány részletei | '.config('app.public_name'))
 @section('content')
-<h1 class="h3">{{ $participant->name }}</h1>
+<div class="participant-detail">
+<header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <span class="list-initial participant-initial" aria-hidden="true">{{ $participant->firstNamePrefix() }}</span>
+        <h1 class="h3 fw-bold mb-0 text-break">{{ $participant->name }}</h1>
+    </div>
+    <a class="btn btn-outline-secondary" href="{{ route('admin.participants.index') }}">Vissza a listához</a>
+</header>
 <x-account-balance :balance="$balance" />
-<dl class="row">
+<section class="list-panel p-3 p-md-4 mb-4" aria-labelledby="participant-info-title">
+<h2 class="h5 mb-3" id="participant-info-title">Tanítvány adatai</h2>
+<dl class="row participant-info mb-3">
     <dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ $participant->email ?? '–' }}</dd>
     <dt class="col-sm-3">Telefon</dt><dd class="col-sm-9">{{ $participant->phone ?? '–' }}</dd>
     <dt class="col-sm-3">Belső megjegyzés</dt><dd class="col-sm-9" style="white-space: pre-wrap">{{ $participant->notes ?? '–' }}</dd>
@@ -11,15 +20,15 @@
     <dt class="col-sm-3">Létrehozva</dt><dd class="col-sm-9">{{ $participant->created_at }}</dd>
     <dt class="col-sm-3">Módosítva</dt><dd class="col-sm-9">{{ $participant->updated_at }}</dd>
 </dl>
-<div class="d-flex flex-wrap gap-2 mb-4">
+<div class="d-flex flex-wrap gap-2">
     <a class="btn btn-primary" href="{{ route('admin.participants.edit', $participant) }}">Szerkesztés</a>
     @if(!$participant->user_id)
         <a class="btn btn-outline-primary" href="{{ route('admin.participants.link-user.create', $participant) }}">Student fiók összekapcsolása</a>
     @endif
-    <a class="btn btn-outline-secondary" href="{{ route('admin.participants.index') }}">Vissza a listához</a>
 </div>
-<section class="card mb-4" aria-labelledby="attendance-history-title">
-    <div class="card-body">
+</section>
+<section class="list-panel mb-4" aria-labelledby="attendance-history-title">
+    <div class="p-3 p-md-4">
         <h2 class="h4 mb-3" id="attendance-history-title">Edzésrészvételek</h2>
         <x-attendance-history :sessions="$sessions" :admin="true" :balance="$balance" />
     </div>
@@ -37,4 +46,5 @@
         <button class="btn btn-outline-danger btn-sm">Résztvevő archiválása</button>
     </form>
 </details>
+</div>
 @endsection
