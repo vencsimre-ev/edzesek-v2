@@ -1,41 +1,44 @@
 @extends('layouts.app')
 @section('title', 'Résztvevők | '.config('app.public_name'))
 @section('content')
-<div class="d-flex flex-wrap gap-3 justify-content-between mb-4">
-    <h1 class="h3">Résztvevők</h1>
-    <a class="btn btn-primary" href="{{ route('admin.participants.create') }}">Új vendég</a>
-</div>
-<form method="GET" class="mb-4 d-flex gap-2">
+<div class="admin-list">
+<header class="d-flex align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 fw-bold mb-0">Résztvevők <span class="list-total">{{ $participants->total() }}</span></h1>
+    <a class="btn btn-primary" href="{{ route('admin.participants.create') }}"><span aria-hidden="true">＋</span> Új vendég</a>
+</header>
+<div class="list-panel mb-3">
+<form method="GET" class="list-tools d-flex flex-wrap gap-2" role="search">
     <label for="search" class="visually-hidden">Név, email vagy telefonszám</label>
     <input id="search" name="search" type="search" class="form-control" maxlength="255" value="{{ $search }}" placeholder="Név, email vagy telefonszám">
-    <button class="btn btn-outline-primary">Keresés</button>
+    <button class="btn btn-primary">Keresés</button>
     <a class="btn btn-outline-secondary" href="{{ route('admin.participants.index') }}">Összes</a>
 </form>
-<div class="table-responsive">
-<table class="table align-middle">
-    <thead><tr><th>Név</th><th>Email</th></tr></thead>
+<table class="table table-hover align-middle mb-0 participants-list">
+    <thead><tr><th scope="col">Név</th><th scope="col">Email</th><th scope="col" class="text-end">Fiók típusa</th></tr></thead>
     <tbody>
     @forelse($participants as $participant)
         <tr>
             <td>
-                <a href="{{ route('admin.participants.show', $participant) }}">{{ $participant->name }}</a>
+                <a class="list-link d-flex align-items-center gap-3" href="{{ route('admin.participants.show', $participant) }}">
+                    <span class="list-initial" aria-hidden="true">{{ $participant->firstNamePrefix() }}</span>
+                    <span>{{ $participant->name }}</span>
+                </a>
+            </td>
+            <td class="list-email">{{ $participant->email ?? '–' }}</td>
+            <td class="text-end">
                 @if($participant->user_id)
-                    <span class="text-secondary ms-1" title="Kapcsolt bejelentkezési fiók">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                            <circle cx="12" cy="7" r="4" />
-                            <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
-                        </svg>
-                        <span class="visually-hidden">Kapcsolt bejelentkezési fiók</span>
-                    </span>
+                    <span class="list-state is-linked" title="Kapcsolt bejelentkezési fiók">Regisztrált</span>
+                @else
+                    <span class="list-state">Vendég</span>
                 @endif
             </td>
-            <td>{{ $participant->email ?? '–' }}</td>
         </tr>
     @empty
-        <tr><td colspan="2">Nincs találat.</td></tr>
+        <tr><td class="text-center text-secondary py-5" colspan="3">Nincs találat.</td></tr>
     @endforelse
     </tbody>
 </table>
 </div>
 {{ $participants->links() }}
+</div>
 @endsection

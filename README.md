@@ -526,10 +526,12 @@ rekord mellé sem készít másodikat. Nem használ személyes adatot migráció
 
 A kezdőoldal **Résztvevők** gombja a `/admin/participants` oldalra vezet.
 Verified + approved + admin szükséges, szerveroldali middleware és policy védi.
-A lista két oszlopból áll: név és email; a névre kattintva nyílnak a részletek.
-A név melletti kis ikon jelzi a kapcsolt bejelentkezési fiókot. Telefonszám és
-külön fiókoszlop nincs; név, email és telefonszám alapján továbbra is kereshető,
-lapozott. Új vendég létrehozható; a részletek oldalon szerkesztés és
+A névre kattintva nyílik meg az adatlap. A körben a keresztnév első két betűje
+látszik. A lista az utolsó névtagot tekinti keresztnévnek, kivéve, ha az első
+névtag megegyezik a fiók becenevével. A név és az email mellett a
+**Regisztrált** vagy **Vendég** felirat jelzi, hogy kapcsolódik-e fiók a résztvevőhöz.
+A lapozható listában név, email és telefonszám alapján lehet keresni.
+Mobilon az email a név alá kerül. Új vendég létrehozható, a részletek oldalon szerkesztés és
 fiókkapcsolás érhető el, az archiválás egy visszafogott, lenyitható művelet.
 A kapcsolt fiókhoz a résztvevő szerkesztőoldalán megadható a **Becenév** mező.
 Az admin **Edzések** listája ezt mutatja a résztvevő neve helyett, ha ki van töltve.
@@ -880,9 +882,11 @@ A kezdőoldalon adminként az **Edzések** gomb nyitja a
 `/admin/training-sessions` oldalt. Verified + approved + admin jogosultság kell
 minden webes edzésművelethez is; studentnek nincs edzéskezelő menüpontja.
 
-A lista időpontot és magyar állapotot mutat; tervezett edzés mellett az
-**Elmaradás jelzése** gomb a külön Művelet oszlopban az adatlap elmaradási részére
-vezet; ez egy művelet, nem az edzés állapota. Új edzés alapállapota Tervezett.
+Az edzések egymás alatt jelennek meg. A kattintható dátum mellett jobbra
+színes felirat jelzi az állapotot. Az időpont és az edzés neve külön sorba kerül,
+alattuk a létszám és a névsor olvasható. A dátum és az idő az adatlapra vezet.
+Tervezett edzésnél az **Elmaradás jelzése** gomb az adatlap elmaradási részére ugrik.
+Új edzés alapállapota Tervezett.
 A szűrők lenyithatók,
 a lapozás és a szűrési szabályok az API-val közösek.
 

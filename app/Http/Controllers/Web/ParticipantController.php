@@ -21,8 +21,11 @@ class ParticipantController extends Controller
 {
     public function index(ListParticipantsRequest $request, ManageParticipants $participants): View
     {
+        $page = $participants->paginate($request->validated());
+        $page->load('user:id,nickname');
+
         return view('admin.participants.index', [
-            'participants' => $participants->paginate($request->validated()),
+            'participants' => $page,
             'search' => $request->validated('search', ''),
         ]);
     }

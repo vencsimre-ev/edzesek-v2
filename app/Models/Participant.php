@@ -13,6 +13,20 @@ class Participant extends Model
 {
     use SoftDeletes;
 
+    public function firstNamePrefix(): string
+    {
+        $parts = preg_split('/\s+/u', trim($this->name));
+        $firstName = end($parts);
+        $nickname = trim($this->user?->nickname ?? '');
+
+        // Fordított névsorrendnél a névvel pontosan egyező becenév segít.
+        if ($nickname !== '' && mb_strtolower($parts[0]) === mb_strtolower($nickname)) {
+            $firstName = $parts[0];
+        }
+
+        return mb_convert_case(mb_substr($firstName, 0, 1), MB_CASE_TITLE);
+    }
+
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);

@@ -477,3 +477,131 @@ body {
         flex-basis: 100%;
     }
 }
+
+/* Adminisztráció – edzések és résztvevők */
+.admin-list {
+    max-width: 1120px;
+    margin-inline: auto;
+    color: #203439;
+}
+
+.admin-list .btn { border-radius: .55rem; }
+.admin-list .btn-primary {
+    --bs-btn-bg: #006b57;
+    --bs-btn-border-color: #006b57;
+    --bs-btn-hover-bg: #005445;
+    --bs-btn-hover-border-color: #005445;
+    --bs-btn-active-bg: #00493d;
+    --bs-btn-active-border-color: #00493d;
+    --bs-btn-focus-shadow-rgb: 0, 107, 87;
+}
+
+.list-total, .list-initial {
+    display: inline-grid;
+    place-items: center;
+    background: #e3f2ef;
+    color: #006351;
+    border-radius: 2rem;
+    font-weight: 700;
+}
+
+.list-total {
+    font-size: .9rem;
+    padding: .3rem .65rem;
+    vertical-align: middle;
+}
+
+.list-initial { flex: none; width: 2.25rem; height: 2.25rem; }
+.participants-list .list-link { overflow-wrap: break-word; }
+.participants-list .list-link > span:last-child { min-width: 0; }
+.list-panel {
+    border: 1px solid #dce4e5;
+    border-radius: 1rem;
+    overflow: hidden;
+    background: white;
+    box-shadow: 0 4px 16px #173a4108;
+}
+
+.list-tools { padding: 1rem 1.25rem; }
+.list-tools summary { color: #006351; width: fit-content; }
+.list-tools input[type="search"] { flex: 1 1 16rem; min-width: 0; }
+.list-tools .form-control, .list-tools .form-select { min-width: 0; }
+.admin-list .table {
+    --bs-table-color: #25393e;
+    --bs-table-hover-bg: #f5faf9;
+    --bs-table-border-color: #e6ebed;
+    overflow-wrap: anywhere;
+}
+
+.admin-list .table :is(th, td) { padding: .85rem 1.25rem; }
+.admin-list .table th {
+    background: #f3f6f7;
+    color: #52646b;
+    font-size: .82rem;
+    letter-spacing: .025em;
+    border-top: 1px solid #e6ebed;
+}
+
+.admin-list tbody tr:last-child td { border-bottom: 0; }
+.list-link { color: #006351; text-decoration: none; font-weight: 600; }
+.list-link:hover { text-decoration: underline; }
+.list-email { color: #53636b !important; }
+.list-state {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .28rem .7rem;
+    border-radius: 2rem;
+    background: #edf0f3;
+    color: #495869;
+    font-size: .8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.list-state::before {
+    content: "";
+    width: .44rem;
+    height: .44rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.list-state.is-completed, .list-state.is-linked { color: #08634c; background: #def5eb; }
+.list-state.is-scheduled { color: #2058a1; background: #e7f1ff; }
+.list-state.is-cancelled { color: #a13731; background: #ffebe8; }
+.admin-list.session-index { max-width: 800px; }
+.session-entry {
+    padding: 1.1rem clamp(1rem, 3vw, 1.5rem);
+    border-top: 1px solid #dce4e5;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+.session-entry:hover { background: #f7fbfa; }
+
+@media (max-width: 991.98px) {
+    .admin-list .table, .admin-list tbody { display: block; }
+    .admin-list thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    .admin-list tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: .5rem;
+        padding: 1rem;
+        border-top: 1px solid #e6ebed;
+        align-items: center;
+    }
+
+    .admin-list .table td { padding: 0; border: 0; min-width: 0; white-space: normal; }
+    .list-tools { padding: 1rem; }
+    .list-email, .admin-list td[colspan] { grid-column: 1 / -1; width: auto; }
+    .list-email { grid-row: 2; font-size: .9rem; }
+    .admin-list .list-state { padding-inline: .5rem; }
+}
+
+@media (max-width: 420px) {
+    .admin-list .list-initial { width: 2rem; height: 2rem; font-size: .85rem; }
+    .admin-list .list-total { display: none; }
+    .admin-list .list-link { font-size: .94rem; }
+    .admin-list .list-state::before { display: none; }
+}
