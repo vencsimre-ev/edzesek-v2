@@ -50,6 +50,42 @@ class TrainingSessionWebTest extends TestCase
         $this->get('/admin/training-sessions/create')->assertOk()->assertSee('Új edzés')->assertDontSee('budapesti idő szerint')->assertSee('Fless!Buda boulder')->assertDontSee('name="price_huf"', false);
     }
 
+    public function test_overview_keeps_latest_completed_and_upcoming_sessions_visible_and_paginates_history(): void
+    {
+        $old = $this->training(['status' => TrainingSessionStatus::Completed, 'starts_at' => '2026-10-20 09:00:00', 'ends_at' => '2026-10-20 10:00:00']);
+        $previous = $this->training(['status' => TrainingSessionStatus::Completed, 'starts_at' => '2026-10-25 09:00:00', 'ends_at' => '2026-10-25 10:00:00']);
+        $latest = $this->training(['status' => TrainingSessionStatus::Completed, 'starts_at' => '2026-10-25 09:00:00', 'ends_at' => '2026-10-25 10:00:00']);
+        $cancelled = $this->training(['status' => TrainingSessionStatus::Cancelled, 'starts_at' => '2026-10-28 09:00:00', 'ends_at' => '2026-10-28 10:00:00']);
+        $today = $this->training(['starts_at' => '2026-10-29 23:00:00', 'ends_at' => '2026-10-30 00:00:00']);
+        $upcoming = $this->training(['status' => TrainingSessionStatus::Cancelled, 'starts_at' => '2026-11-05 09:00:00', 'ends_at' => '2026-11-05 10:00:00']);
+
+        $response = $this->get('/admin/training-sessions')->assertOk()->assertSee('Korábbi edzések');
+        $this->assertMatchesRegularExpression('/<details[^>]+id="training-history"\s*>/', $response->getContent());
+        $this->assertSame([$latest->id, $today->id, $upcoming->id], $response->viewData('sessions')->pluck('id')->all());
+        $this->assertSame([$cancelled->id, $previous->id, $old->id], $response->viewData('history')->pluck('id')->all());
+
+        $response = $this->get('/admin/training-sessions?per_page=2')->assertOk();
+        $nextHistory = $response->viewData('history')->nextPageUrl();
+        $response = $this->get($nextHistory)->assertOk()
+            ->assertViewHas('history', fn ($history) => $history->pluck('id')->all() === [$old->id])
+            ->assertViewHas('sessions', fn ($sessions) => $sessions->pluck('id')->all() === [$latest->id, $today->id]);
+        $this->assertMatchesRegularExpression('/<details[^>]+id="training-history"\s+open\s*>/', $response->getContent());
+
+        $this->get('/admin/training-sessions?status=completed')->assertOk()->assertDontSee('Korábbi edzések')
+            ->assertViewHas('sessions', fn ($sessions) => $sessions->pluck('id')->all() === [$old->id, $previous->id, $latest->id]);
+        $this->from('/admin/training-sessions')->get('/admin/training-sessions?history_page=0')->assertSessionHasErrors('history_page');
+    }
+
+    public function test_overview_without_completed_sessions_still_shows_today_and_future(): void
+    {
+        $old = $this->training(['status' => TrainingSessionStatus::Cancelled, 'starts_at' => '2026-10-29 09:00:00', 'ends_at' => '2026-10-29 10:00:00']);
+        $today = $this->training();
+
+        $this->get('/admin/training-sessions')->assertOk()
+            ->assertViewHas('sessions', fn ($sessions) => $sessions->pluck('id')->all() === [$today->id])
+            ->assertViewHas('history', fn ($history) => $history->pluck('id')->all() === [$old->id]);
+    }
+
     public function test_create_form_defaults_to_the_next_thursday_even_across_summer_time(): void
     {
         foreach ([

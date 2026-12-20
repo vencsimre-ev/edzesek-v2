@@ -41,6 +41,32 @@ class ManageTrainingSessions
             ->appends($filters);
     }
 
+    public function paginateOverview(array $filters): array
+    {
+        if (isset($filters['status']) || isset($filters['starts_from']) || isset($filters['starts_before'])) {
+            return [$this->paginate($filters), null];
+        }
+
+        $latestCompletedId = TrainingSession::query()->where('status', TrainingSessionStatus::Completed)
+            ->orderByDesc('starts_at')->orderByDesc('id')->value('id');
+        $today = CarbonImmutable::now(config('training.timezone'))->startOfDay()->utc()->format('Y-m-d H:i:s');
+        $visible = fn (Builder $query) => $query->where('id', $latestCompletedId)
+            ->orWhere(fn (Builder $query) => $query->where('starts_at', '>=', $today)
+                ->where('status', '!=', TrainingSessionStatus::Completed));
+
+        $sessions = TrainingSession::query()->where($visible)
+            ->orderByRaw('case when id = ? then 0 else 1 end', [$latestCompletedId])
+            ->orderBy('starts_at')->orderBy('id')
+            ->paginate($filters['per_page'] ?? 20, ['*'], 'page', $filters['page'] ?? 1)
+            ->appends($filters);
+        $history = TrainingSession::query()->whereNot($visible)
+            ->orderByDesc('starts_at')->orderByDesc('id')
+            ->paginate($filters['per_page'] ?? 20, ['*'], 'history_page', $filters['history_page'] ?? 1)
+            ->appends($filters)->fragment('training-history');
+
+        return [$sessions, $history];
+    }
+
     public function create(array $data, User $admin): TrainingSession
     {
         $data = $this->normalizeDates($data);

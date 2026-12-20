@@ -622,3 +622,13 @@ body {
 .attendance-settlement { white-space: normal; max-width: 100%; }
 .attendance-settlement::before { flex: none; }
 .list-state.is-unsettled { color: #a13731; background: #ffebe8; }
+
+.training-history { border-top: 1px solid #dce4e5; }
+.training-history > summary { color: #006351; background: #f3f6f7; cursor: pointer; }
+.training-history > summary:hover { background: #e3f2ef; }
+
+.training-history .session-entry:not(:hover):not(:focus-within) {
+    background: #f7f8f8;
+    filter: grayscale(.7);
+    opacity: 0.5;
+}

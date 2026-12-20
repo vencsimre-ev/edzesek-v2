@@ -9,10 +9,10 @@ use App\Enums\TrainingSessionStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CancelTrainingSessionRequest;
 use App\Http\Requests\CompleteTrainingSessionRequest;
-use App\Http\Requests\ListTrainingSessionsRequest;
 use App\Http\Requests\StoreTrainingSessionRequest;
 use App\Http\Requests\UpdateTrainingSessionRequest;
 use App\Http\Requests\Web\DestroyTrainingSessionRequest;
+use App\Http\Requests\Web\ListTrainingSessionsRequest;
 use App\Http\Requests\Web\ShowTrainingSessionRequest;
 use App\Models\TrainingSession;
 use Illuminate\Http\RedirectResponse;
@@ -26,12 +26,15 @@ class TrainingSessionController extends Controller
     public function index(ListTrainingSessionsRequest $request, ManageTrainingSessions $sessions): View
     {
         $filters = $request->validated();
-        $paginator = $sessions->paginate($filters);
-        $paginator->load(['attendances' => fn ($query) => $query->whereNull('withdrawn_at')->select(['id', 'training_session_id', 'participant_id']),
-            'attendances.participant:id,name,user_id,deleted_at', 'attendances.participant.user:id,nickname']);
+        [$paginator, $history] = $sessions->paginateOverview($filters);
+        $relations = ['attendances' => fn ($query) => $query->whereNull('withdrawn_at')->select(['id', 'training_session_id', 'participant_id']),
+            'attendances.participant:id,name,user_id,deleted_at', 'attendances.participant.user:id,nickname'];
+        $paginator->load($relations);
+        $history?->load($relations);
 
         return view('admin.training-sessions.index', [
             'sessions' => $paginator,
+            'history' => $history,
             'filters' => $request->only(array_keys($filters)),
         ]);
     }

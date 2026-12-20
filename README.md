@@ -882,13 +882,18 @@ A kezdőoldalon adminként az **Edzések** gomb nyitja a
 `/admin/training-sessions` oldalt. Verified + approved + admin jogosultság kell
 minden webes edzésművelethez is; studentnek nincs edzéskezelő menüpontja.
 
-Az edzések egymás alatt jelennek meg. A kattintható dátum mellett jobbra
+Alapértelmezésben az utolsó megtartott edzés, majd a mai és a jövőbeli
+tervezett vagy elmaradt edzések jelennek meg. A többi edzés a lista tetején
+lévő **Korábbi edzések** részben lenyitható, a legújabbtól a legrégebbi felé,
+külön lapozással. Ezek a sorok visszafogottabb, szürkés színezést kapnak,
+egérmutató vagy billentyűzetes fókusz esetén visszanyerik eredeti színeiket.
+A szűrők használatakor a teljes találati lista időrendben látható.
+A kattintható dátum mellett jobbra
 színes felirat jelzi az állapotot. Az időpont és az edzés neve külön sorba kerül,
 alattuk a létszám és a névsor olvasható. A dátum és az idő az adatlapra vezet.
 Tervezett edzésnél az **Elmaradás jelzése** gomb az adatlap elmaradási részére ugrik.
 Új edzés alapállapota Tervezett.
-A szűrők lenyithatók,
-a lapozás és a szűrési szabályok az API-val közösek.
+A szűrők lenyithatók, a szűrt lista lapozása és szűrési szabályai az API-val közösek.
 
 Az **Új edzés** űrlap alapértékei:
 
