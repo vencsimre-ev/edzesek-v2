@@ -11,50 +11,55 @@
     @stack('head')
 </head>
 <body class="@yield('body-class')">
-    <header class="site-header bg-dark text-white">
-        <div class="container py-3 d-flex flex-wrap gap-3 justify-content-between align-items-center">
+    <header class="site-header navbar navbar-expand-lg py-0 bg-dark text-white">
+        <div class="container py-2 py-lg-3 justify-content-between align-items-center">
             <a href="{{ url('/') }}" class="header-link text-decoration-none fs-4">
                 {{ config('app.public_name') }}
             </a>
-            <nav aria-label="Fő navigáció" class="d-flex flex-wrap gap-3 align-items-center">
-                <a href="{{ route('check-in.index') }}" class="header-link text-decoration-none">Edzésre jöttem</a>
-                @auth
-                    @if(auth()->user()->hasVerifiedEmail() && auth()->user()->isApproved())
-                        <a href="{{ route('my-attendances.index') }}" class="header-link text-decoration-none">Saját edzéseim</a>
-                    @endif
-                    @if(auth()->user()->isAdmin() && auth()->user()->hasVerifiedEmail() && auth()->user()->isApproved())
+            <button class="navbar-toggler" type="button" data-bs-theme="dark" data-bs-toggle="collapse" data-bs-target="#site-navigation" aria-controls="site-navigation" aria-expanded="false" aria-label="Menü megnyitása vagy bezárása">
+                <span class="navbar-toggler-icon" aria-hidden="true"></span>
+            </button>
+            <nav id="site-navigation" aria-label="Fő navigáció" class="collapse navbar-collapse justify-content-end">
+                <div class="site-nav d-flex flex-column flex-lg-row flex-lg-wrap gap-2 gap-lg-3 align-items-lg-center">
+                    <a href="{{ route('check-in.index') }}" class="header-link text-decoration-none">Edzésre jöttem</a>
+                    @auth
+                        @if(auth()->user()->hasVerifiedEmail() && auth()->user()->isApproved())
+                            <a href="{{ route('my-attendances.index') }}" class="header-link text-decoration-none">Saját edzéseim</a>
+                        @endif
+                        @if(auth()->user()->isAdmin() && auth()->user()->hasVerifiedEmail() && auth()->user()->isApproved())
+                            <div class="dropdown">
+                                <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Adminisztráció</button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="{{ route('admin.training-sessions.index') }}">Edzések</a></li>
+                                    <li><a class="dropdown-item" href="{{ route('admin.participants.index') }}">Tanítványok</a></li>
+                                    <li><a class="dropdown-item" href="{{ route('admin.approvals.index') }}">Jóváhagyások</a></li>
+                                </ul>
+                            </div>
+                        @endif
+                        @if(! auth()->user()->hasVerifiedEmail())
+                            <a href="{{ route('verification.notice') }}" class="header-link text-decoration-none">Email-megerősítés</a>
+                        @elseif(! auth()->user()->isApproved())
+                            <a href="{{ route('approval.pending') }}" class="header-link text-decoration-none">Jóváhagyásra vár</a>
+                        @endif
                         <div class="dropdown">
-                            <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Adminisztráció</button>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="{{ route('admin.training-sessions.index') }}">Edzések</a></li>
-                                <li><a class="dropdown-item" href="{{ route('admin.participants.index') }}">Tanítványok</a></li>
-                                <li><a class="dropdown-item" href="{{ route('admin.approvals.index') }}">Jóváhagyások</a></li>
+                            <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">{{ auth()->user()->name }}</button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                @if(auth()->user()->hasVerifiedEmail())
+                                    <li><x-google-link /></li>
+                                @endif
+                                <li>
+                                    <form method="POST" action="{{ route('logout') }}">
+                                        @csrf
+                                        <button type="submit" class="dropdown-item">Kijelentkezés</button>
+                                    </form>
+                                </li>
                             </ul>
                         </div>
-                    @endif
-                    @if(! auth()->user()->hasVerifiedEmail())
-                        <a href="{{ route('verification.notice') }}" class="header-link text-decoration-none">Email-megerősítés</a>
-                    @elseif(! auth()->user()->isApproved())
-                        <a href="{{ route('approval.pending') }}" class="header-link text-decoration-none">Jóváhagyásra vár</a>
-                    @endif
-                    <div class="dropdown">
-                        <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">{{ auth()->user()->name }}</button>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            @if(auth()->user()->hasVerifiedEmail())
-                                <li><x-google-link /></li>
-                            @endif
-                            <li>
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <button type="submit" class="dropdown-item">Kijelentkezés</button>
-                                </form>
-                            </li>
-                        </ul>
-                    </div>
-                @else
-                    <a href="{{ route('login') }}" class="header-link text-decoration-none">Belépés</a>
-                    <a href="{{ route('register') }}" class="header-link text-decoration-none">Regisztráció</a>
-                @endauth
+                    @else
+                        <a href="{{ route('login') }}" class="header-link text-decoration-none">Belépés</a>
+                        <a href="{{ route('register') }}" class="header-link text-decoration-none">Regisztráció</a>
+                    @endauth
+                </div>
             </nav>
         </div>
     </header>

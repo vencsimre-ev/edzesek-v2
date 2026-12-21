@@ -32,10 +32,8 @@
                             </div>
                             @if($session->status === \App\Enums\TrainingSessionStatus::Cancelled)
                                 <span class="list-state is-cancelled">Elmarad</span>
-                            {{--
                             @else
                                 <a class="landing-email-button" href="{{ route('check-in.index', ['training_session_id' => $session->id]) }}">{{ $ownAttendances->has($session->id) ? 'Részvételem' : 'Részt veszek!' }}</a>
-                            --}}
                             @endif
                         </li>
                     @empty

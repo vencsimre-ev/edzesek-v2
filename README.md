@@ -26,7 +26,8 @@ Az edzésekhez manuális részvételi névsor is kezelhető.
   emailes regisztráció. Validációs hibánál az érintett fül marad nyitva. Google-
   konfiguráció nélkül csak az emailes űrlap látszik.
 - A felső menü linkjei aláhúzás nélküliek, hover és billentyűzetes fókusz esetén
-  barackszínűek.
+  barackszínűek. Mobilon a fejléc hamburger menübe nyílik ki, nagyobb
+  érintési felületekkel.
 - Google-regisztráció a regisztrációs oldal külön űrlapjáról indítható az elfogadásokkal.
   A belépési oldalról érkező új Google-felhasználó a regisztrációs oldalra kerül,
   ahol az elfogadások után újraindíthatja a Google-regisztrációt.
@@ -1330,22 +1331,24 @@ az edzéseket, résztvevőket és jóváhagyásokat. A bemutatkozó oldal bejele
 
 A **Következő edzések** adatbázisból, időrendben mutatja az aktuális helyi
 naptól a következő nyolc hétig kezdődő alkalmakat. A mai edzés a befejezése
-után is látszik éjfélig; másnap már nem jelenik meg a főoldali listában. A dátum, időpont és helyszín az edzésrekordból
-jön. Elmaradt edzés mellett az adminlistával egyező, piros, lekerekített
+után is látszik éjfélig. Ha az edzés rögzítési időszaka átnyúlik éjfél utánra,
+az előző napi alkalom is látható a zárásig. A dátum, időpont és helyszín az
+edzésrekordból jön. Elmaradt edzés mellett az adminlistával egyező, piros, lekerekített
 **Elmarad** állapotjelző látható, részvételi gomb nincs.
 Üres listánál érthető üzenet jelenik meg; nincs statikus mintadátum. A lista
-fix, nagyjából négy alkalomnyi magasságig látszik, a többi függőlegesen
+magassága korlátozott, a további alkalmak függőlegesen
 görgethető, billentyűzettel is. Nincs JavaScriptes magasságszámítás.
 
-A főoldali edzéslistában a részvételi gomb ideiglenesen rejtve van.
-Belépve a saját edzések mellett **Résztvevőként rögzítve**, visszavonás után
-**Részvétel visszavonva** jelzés látható. A publikus lista a saját részvétel
-állapotát mutatja.
+A főoldali edzéslistában a **Részt veszek!** gomb a kiválasztott alkalommal
+nyitja meg az **Edzésre jöttem** oldalt. Belépve a saját edzések mellett
+**Résztvevőként rögzítve**, visszavonás után **Részvétel visszavonva** jelzés
+és **Részvételem** gomb látható.
 
 A statikus referenciaoldal érintetlen maradt; a fotó helyi másolata
 `public/images/vencsimi.jpg`. A dizájn stílusai elkülönülnek az adminfelülettől. A belépés, regisztráció és
 az **Edzésre jöttem** oldal is a főoldal zöld–barack színvilágát és kerekített
-kártyáját használja, közös publikus Blade-layouttal. Az űrlapok működése változatlan.
+kártyáját használja, közös publikus Blade-layouttal. Mobilon az edzésválasztó
+nagyobb érintési felületet kap.
 A háttér rövid tartalom mellett is kitölti a teljes ablakot, a színes körök egyszer jelennek meg.
 
 ### Résztvevői „Edzésre jöttem” oldal
@@ -1357,9 +1360,18 @@ Attendance rekordokba ment. Az eredeti alkalmazást nem módosítja.
 
 - A felső részen az edzés dátuma, kezdése–befejezése és helyszíne látszik.
 - A lenyílóban az aktuális budapesti naptól számított nyolchetes időszak
-  első, el nem maradt edzése választható. Az aznapi alkalom a befejezése
-  után is választható marad éjfélig. Éjféltől a következő edzés jelenik meg.
-  Ugyanez a szabály érvényes a részvétel beküldésekor és a publikus API-n.
+  el nem maradt edzései választhatók, az éjfél után még nyitott előző napi
+  alkalommal együtt. Alapértelmezésben az első éppen nyitott alkalom látszik;
+  ha ilyen nincs, az első választható edzés. A főoldali link a saját alkalmát nyitja meg.
+  A lenyíló módosításakor automatikusan újratöltődik a kiválasztott edzés dátuma,
+  helyszíne, rögzítési időszaka és saját részvételi állapota. JavaScript nélkül a
+  Kiválasztás gombbal tölthető be az új alkalom.
+- Részvétel rögzítése a tényleges kezdés előtti **2 órától** a befejezés utáni
+  **2 óráig** lehetséges, a határidőket beleértve. Például 18:00–20:00 edzés
+  esetén 16:00–22:00 között. Zárt időszakban a gomb letiltott, a felület kiírja
+  az adott edzés teljes rögzítési időszakát. A nyitás és zárás a megnyitva hagyott
+  oldalon is frissül. A webes és API-beküldést a szerver ugyanezen feltétel
+  alapján ellenőrzi, időszakon kívül validációs hibát ad.
 - Vendégnek csak név kell: új Participant készül User-fiók nélkül. Névazonosság
   alapján senkit nem kapcsolunk össze. Az új személy és részvétel közös
   tranzakcióban mentődik. A régi űrlaphoz hasonlóan a böngésző megjegyezheti a
@@ -1410,7 +1422,8 @@ Visszavonásnál csak ezt küldd; más személy azonosítója nem adható meg, a
 szerver a belépett fiók saját résztvevőjét keresi az adott edzésen. Vendégként
 a visszavonás API-n 401, weben belépési átirányítás. Nincs saját részvétel: 404.
 A webes művelet CSRF-védett POST az `/edzesre-jottem/visszavonas` címre.
-A saját visszavonás is a publikus edzésválasztás időablakát követi; a mai
+A saját visszavonás a publikus edzésválasztás időablakát követi. A részvétel
+rögzítésére vonatkozó kétórás korlát a visszavonásra nem vonatkozik. A mai
 `completed` edzés részvétele visszavonható, régebbi alkalmat edző korrigálhat.
 Vendég POST-példa, kizárólag mintaadatokkal:
 
@@ -1424,8 +1437,10 @@ Belépett fióknál csak `{"training_session_id": 5}` küldendő. A kliensből �
 a küldésazonosító UUID, ahogy az admin vendégfelvételnél is.
 
 A JSON explicit mezői: `training_session` (`id`, `date`, `starts_at`, `ends_at`,
-`location`), `already_recorded`, `withdrawn_at`, `retry_after`, `message`; GET-en emellett
-`training_sessions` és a saját `name` (vendégnél null). Nincs személytörzs,
+`location`), `already_recorded`, `withdrawn_at`, `retry_after`, `message`,
+`check_in_open` (logikai érték), `opens_at` és `closes_at` (UTC ISO 8601 időpontok,
+választott edzés nélkül null). GET-en emellett `training_sessions` és a saját
+`name` (vendégnél null). Nincs személytörzs,
 mások névsora, belső megjegyzés vagy auth-adat. Időpont: helyi `Y-m-dTH:i`.
 Nincs választható edzés esetén a kiválasztott érték null, a lista üres.
 
@@ -1433,7 +1448,8 @@ A publikus API is a meglévő webes sessiont és CSRF-et használja, új token n
 Először GET-tel nyiss sessiont, és a meglévő CSRF-folyamat szerint küldd a
 session cookie-t és `X-XSRF-TOKEN` headert (azonos originű böngészőből).
 Hibák: 403 korlátozott fiók/hiányzó aktív személykapcsolat; 419 CSRF;
-422 érvénytelen bemenet vagy nem választható edzés; 409 ismételt vendégűrlap;
+422 érvénytelen bemenet, nem választható edzés vagy zárt rögzítési időszak;
+409 ismételt vendégűrlap;
 429 várakozás, `Retry-After` headerrel. Az API hibái JSON-válaszok.
 
 A `2026_11_01_000000_allow_guest_attendance_creator` migráció csak az Attendance

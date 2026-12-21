@@ -56,7 +56,7 @@ class CheckInTest extends TestCase
         return $user;
     }
 
-    public function test_only_the_first_eligible_session_can_be_selected(): void
+    public function test_each_eligible_session_can_be_selected_but_cancelled_and_out_of_range_sessions_cannot(): void
     {
         $current = $this->training();
         $nearerStart = $this->training('2026-11-05 18:20', '2026-11-05 18:25');
@@ -65,18 +65,22 @@ class CheckInTest extends TestCase
         $yesterday = $this->training('2026-11-04 18:00', '2026-11-04 20:00');
         $far = $this->training('2027-01-01 18:00', '2027-01-01 20:00');
         $response = $this->getJson('/api/v1/check-ins')->assertOk()
-            ->assertJsonPath('data.training_session.id', $current->id)->assertJsonCount(1, 'data.training_sessions');
-        $this->assertSame([$current->id], array_column($response->json('data.training_sessions'), 'id'));
+            ->assertJsonPath('data.training_session.id', $current->id)->assertJsonCount(2, 'data.training_sessions');
+        $this->assertSame([$current->id, $nearerStart->id], array_column($response->json('data.training_sessions'), 'id'));
         $this->assertSame(['id', 'date', 'starts_at', 'ends_at', 'location'], array_keys($response->json('data.training_session')));
         $this->get('/edzesre-jottem')->assertOk()->assertSee('Edzésre jöttem')->assertSee('Fless!Buda boulder');
-        foreach ([$nearerStart, $cancelled, $old, $yesterday, $far] as $invalid) {
+        foreach ([$cancelled, $old, $yesterday, $far] as $invalid) {
             $this->getJson('/api/v1/check-ins?training_session_id='.$invalid->id)->assertUnprocessable();
             $this->postJson('/api/v1/check-ins', $this->guest($invalid))->assertUnprocessable();
         }
-        $this->assertDatabaseCount('attendances', 0);
+        $this->getJson('/api/v1/check-ins?training_session_id='.$nearerStart->id)->assertOk()
+            ->assertJsonPath('data.training_session.id', $nearerStart->id)->assertJsonPath('data.check_in_open', true);
+        $this->postJson('/api/v1/check-ins', $this->guest($nearerStart))->assertCreated();
+        $this->assertDatabaseHas('attendances', ['training_session_id' => $nearerStart->id]);
+        $this->assertDatabaseCount('attendances', 1);
     }
 
-    public function test_public_landing_lists_database_sessions_with_check_in_buttons_hidden(): void
+    public function test_public_landing_lists_database_sessions_with_check_in_links(): void
     {
         $current = $this->training();
         $next = $this->training('2026-11-12 18:00', '2026-11-12 20:00', ['location' => 'Minta következő helyszín']);
@@ -88,13 +92,16 @@ class CheckInTest extends TestCase
 
         $this->get('/')->assertOk()->assertSee('Mászóedzések a Fless!Budában')->assertSee('Rólam')
             ->assertSee('Minta következő helyszín')->assertSee('class="list-state is-cancelled">Elmarad</span>', false)
-            ->assertDontSee('Részt veszek!')
-            ->assertDontSee(route('check-in.index', ['training_session_id' => $current->id]))
-            ->assertDontSee(route('check-in.index', ['training_session_id' => $next->id]))
+            ->assertSee('Részt veszek!')
+            ->assertSee(route('check-in.index', ['training_session_id' => $current->id]))
+            ->assertSee(route('check-in.index', ['training_session_id' => $next->id]))
             ->assertSee(route('login'))->assertSee('images/vencsimi.jpg')
             ->assertDontSee(route('check-in.index', ['training_session_id' => $cancelled->id]))
             ->assertDontSee('PRIVATE_SAMPLE_REASON')->assertDontSee('Régi minta helyszín')->assertDontSee('Távoli minta helyszín')
             ->assertViewHas('sessions', fn ($sessions) => $sessions->pluck('id')->all() === [$current->id, $next->id, $cancelled->id]);
+        $this->get(route('check-in.index', ['training_session_id' => $next->id]))->assertOk()
+            ->assertViewHas('selected', fn ($selected) => $selected->id === $next->id)
+            ->assertSee('type="submit" disabled>Részt veszek!', false);
         $this->assertDatabaseCount('attendances', 0);
     }
 
@@ -122,7 +129,7 @@ class CheckInTest extends TestCase
         $attendances->add($otherSession, ['participant_id' => $other->participant->id], $this->admin);
 
         $this->actingAs($student, 'web')->get('/')->assertOk()->assertSee('Résztvevőként rögzítve')
-            ->assertSee('Részvétel visszavonva')->assertDontSee('Részvételem')
+            ->assertSee('Részvétel visszavonva')->assertSee('Részvételem')
             ->assertDontSee('Másik Személy Minta Neve')->assertDontSee('PRIVATE_SAMPLE_NOTE')
             ->assertViewHas('ownAttendances', fn ($records) => $records->keys()->all() === [$active->id, $withdrawn->id]);
         Auth::forgetGuards();
@@ -139,10 +146,10 @@ class CheckInTest extends TestCase
         $this->get('/')->assertOk()->assertViewHas('sessions', fn ($sessions) => $sessions->pluck('id')->all() === [$today->id, $next->id]);
         $this->get('/edzesre-jottem')->assertOk()
             ->assertSee('value="'.$today->id.'" selected', false)
-            ->assertDontSee('value="'.$next->id.'"', false);
+            ->assertSee('value="'.$next->id.'"', false)
+            ->assertSee('Jelenleg zárva van a részvétel rögzítése.');
         $this->postJson('/api/v1/check-ins', $this->guest($next))->assertUnprocessable();
-        $this->post('/edzesre-jottem', $this->guest($today))->assertRedirect(route('check-in.index', ['training_session_id' => $today->id]))
-            ->assertSessionHasNoErrors();
+        $this->postJson('/api/v1/check-ins', $this->guest($today))->assertUnprocessable()->assertJsonValidationErrors('training_session_id');
         $this->travel(1)->seconds();
         $this->get('/edzesre-jottem')->assertOk()->assertViewHas('sessions', fn ($sessions) => $sessions->pluck('id')->all() === [$next->id]);
         $this->getJson('/api/v1/check-ins')->assertOk()->assertJsonCount(1, 'data.training_sessions')->assertJsonPath('data.training_session.id', $next->id);
@@ -153,6 +160,79 @@ class CheckInTest extends TestCase
             ->assertRedirect(route('check-in.index'))->assertSessionHasErrors('training_session_id');
         $this->get('/')->assertOk()->assertViewHas('sessions', fn ($sessions) => $sessions->pluck('id')->all() === [$next->id])
             ->assertDontSee(route('check-in.index', ['training_session_id' => $today->id]));
+    }
+
+    public function test_switching_between_current_and_future_sessions_updates_the_form_and_time_window(): void
+    {
+        $current = $this->training();
+        $future = $this->training('2026-11-12 18:00', '2026-11-12 20:00', ['location' => 'Minta következő helyszín']);
+        $currentPage = route('check-in.index', ['training_session_id' => $current->id]);
+        $futurePage = route('check-in.index', ['training_session_id' => $future->id]);
+
+        $this->get($currentPage)->assertOk()->assertViewHas('check_in_open', true)
+            ->assertSee('id="check-in-picker-form"', false)
+            ->assertSee('name="training_session_id" value="'.$current->id.'"', false)
+            ->assertDontSee('type="submit" disabled>Részt veszek!', false);
+        $this->get($futurePage)->assertOk()->assertViewHas('check_in_open', false)
+            ->assertSee('Minta következő helyszín')->assertSee('2026. 11. 12. 16:00')
+            ->assertSee('name="training_session_id" value="'.$future->id.'"', false)
+            ->assertSee('type="submit" disabled>Részt veszek!', false);
+        $this->get($currentPage)->assertOk()->assertViewHas('check_in_open', true)
+            ->assertSee('2026. 11. 05. 16:00')->assertDontSee('2026. 11. 12. 16:00')
+            ->assertSee('name="training_session_id" value="'.$current->id.'"', false)
+            ->assertDontSee('type="submit" disabled>Részt veszek!', false);
+    }
+
+    public function test_check_in_window_is_enforced_on_web_and_api_at_both_boundaries(): void
+    {
+        $session = $this->training();
+        $page = route('check-in.index', ['training_session_id' => $session->id]);
+        $this->travelTo(CarbonImmutable::parse('2026-11-05 15:59:59', 'Europe/Budapest'));
+        $this->get($page)->assertOk()->assertSee('Jelenleg zárva van a részvétel rögzítése.')
+            ->assertSee('2026. 11. 05. 16:00')->assertSee('2026. 11. 05. 22:00')
+            ->assertSee('type="submit" disabled>Részt veszek!', false);
+        $this->getJson('/api/v1/check-ins')->assertOk()->assertJsonPath('data.check_in_open', false)
+            ->assertJsonPath('data.opens_at', '2026-11-05T15:00:00.000000Z')
+            ->assertJsonPath('data.closes_at', '2026-11-05T21:00:00.000000Z');
+        $this->from($page)->post('/edzesre-jottem', $this->guest($session))->assertRedirect($page)
+            ->assertSessionHasErrors('training_session_id');
+        $this->postJson('/api/v1/check-ins', $this->guest($session))->assertUnprocessable();
+        $this->assertDatabaseCount('attendances', 0);
+        $this->assertDatabaseCount('participants', 0);
+
+        $this->travel(1)->seconds();
+        $this->get($page)->assertOk()->assertDontSee('type="submit" disabled>Részt veszek!', false);
+        $this->getJson('/api/v1/check-ins')->assertJsonPath('data.check_in_open', true);
+        $this->postJson('/api/v1/check-ins', $this->guest($session))->assertCreated();
+        $this->travelTo(CarbonImmutable::parse('2026-11-05 22:00', 'Europe/Budapest'));
+        $this->post('/edzesre-jottem', $this->guest($session))->assertRedirect($page)->assertSessionHasNoErrors();
+        $this->travel(1)->seconds();
+        $this->getJson('/api/v1/check-ins')->assertJsonPath('data.check_in_open', false);
+        $this->postJson('/api/v1/check-ins', $this->guest($session))->assertUnprocessable();
+        $this->assertDatabaseCount('attendances', 2);
+    }
+
+    public function test_default_selection_prefers_an_open_session_and_closed_check_in_does_not_create_admin_participant(): void
+    {
+        $closed = $this->training('2026-11-05 10:00', '2026-11-05 12:00', ['status' => TrainingSessionStatus::Completed]);
+        $open = $this->training();
+        $this->getJson('/api/v1/check-ins')->assertOk()->assertJsonPath('data.training_session.id', $open->id);
+        $this->actingAs($this->admin, 'web');
+        $this->postJson('/api/v1/check-ins', ['training_session_id' => $closed->id])->assertUnprocessable();
+        $this->assertDatabaseCount('participants', 0);
+        $this->assertDatabaseCount('attendances', 0);
+    }
+
+    public function test_check_in_window_can_extend_past_local_midnight(): void
+    {
+        $session = $this->training('2026-11-05 23:00', '2026-11-05 23:30', ['status' => TrainingSessionStatus::Completed]);
+        $this->travelTo(CarbonImmutable::parse('2026-11-06 01:30', 'Europe/Budapest'));
+        $this->get('/')->assertSee(route('check-in.index', ['training_session_id' => $session->id]));
+        $this->getJson('/api/v1/check-ins')->assertJsonPath('data.training_session.id', $session->id)->assertJsonPath('data.check_in_open', true);
+        $this->postJson('/api/v1/check-ins', $this->guest($session))->assertCreated();
+        $this->travel(1)->seconds();
+        $this->postJson('/api/v1/check-ins', $this->guest($session))->assertUnprocessable();
+        $this->assertDatabaseCount('attendances', 1);
     }
 
     public function test_empty_schedule_is_clear_and_does_not_show_a_submit_form(): void
@@ -288,7 +368,7 @@ class CheckInTest extends TestCase
         $student->participant->update(['name' => 'Visszavont Minta Résztvevő']);
         $payload = ['training_session_id' => $session->id];
         $this->actingAs($student, 'web');
-        $this->postJson('/api/v1/check-ins', $payload)->assertCreated();
+        app(ManageAttendances::class)->add($session, ['participant_id' => $student->participant->id], $this->admin);
         $attendance = Attendance::sole();
         $createdAt = $attendance->created_at;
         $page = '/edzesre-jottem?training_session_id='.$session->id;
@@ -300,6 +380,8 @@ class CheckInTest extends TestCase
         $this->get($page)->assertSee('visszavontad a részvételedet')->assertDontSee('Mégsem veszek részt');
         $this->travel(1)->seconds();
         $this->postJson('/api/v1/check-ins/withdraw', $payload)->assertOk()->assertJsonPath('data.withdrawn_at', $withdrawnAt->toISOString());
+        $this->postJson('/api/v1/check-ins', $payload)->assertUnprocessable();
+        $this->travelTo(CarbonImmutable::parse('2026-11-12 16:00', 'Europe/Budapest'));
         $this->postJson('/api/v1/check-ins', $payload)->assertOk()->assertJsonPath('data.withdrawn_at', $withdrawnAt->toISOString());
         $this->assertDatabaseCount('attendances', 1);
         $this->assertDatabaseCount('participants', 1);

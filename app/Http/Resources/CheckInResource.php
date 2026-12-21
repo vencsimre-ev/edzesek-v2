@@ -18,6 +18,9 @@ class CheckInResource extends JsonResource
             'already_recorded' => $this->resource['already_recorded'],
             'withdrawn_at' => $this->resource['withdrawn_at']?->toISOString(),
             'retry_after' => $this->resource['retry_after'],
+            'check_in_open' => $this->resource['check_in_open'],
+            'opens_at' => $this->resource['opens_at']?->toISOString(),
+            'closes_at' => $this->resource['closes_at']?->toISOString(),
             'message' => $this->resource['message'] ?? null,
         ];
     }

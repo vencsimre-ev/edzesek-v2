@@ -22,6 +22,8 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 class ManageAttendances
 {
+    private const CHECK_IN_BUFFER_HOURS = 2;
+
     public function paginate(TrainingSession $session, int $perPage = 20, int $page = 1): LengthAwarePaginator
     {
         return $session->attendances()->withCount('payments')->with(['participant:id,name,deleted_at', 'creator:id,name', 'events.performer:id,name'])
@@ -107,9 +109,13 @@ class ManageAttendances
 
     public function checkInSessions(bool $includeCancelled = false): Builder
     {
+        $now = now(config('training.timezone'));
+        $today = $now->copy()->startOfDay()->utc()->format('Y-m-d H:i:s');
+        $recentEnd = $now->copy()->utc()->subHours(self::CHECK_IN_BUFFER_HOURS)->format('Y-m-d H:i:s');
+
         return TrainingSession::query()->when(! $includeCancelled, fn ($query) => $query->where('status', '!=', TrainingSessionStatus::Cancelled))
-            ->where('starts_at', '>=', now(config('training.timezone'))->startOfDay()->utc()->format('Y-m-d H:i:s.u'))
-            ->where('starts_at', '<=', now()->addWeeks(8)->utc()->format('Y-m-d H:i:s.u'));
+            ->where(fn ($query) => $query->where('starts_at', '>=', $today)->orWhere('ends_at', '>=', $recentEnd))
+            ->where('starts_at', '<=', $now->copy()->utc()->addWeeks(8)->format('Y-m-d H:i:s.u'));
     }
 
     public function publicSessions(?User $user): array
@@ -125,8 +131,11 @@ class ManageAttendances
 
     public function checkInPage(?int $selectedId, ?User $user, Session $browser): array
     {
-        $selected = $this->nextCheckInSession();
-        if ($selectedId !== null && $selectedId !== $selected?->id) {
+        $sessions = $this->checkInSessions()->orderBy('starts_at')->orderBy('id')->get();
+        $selected = $selectedId === null
+            ? ($sessions->first(fn ($session) => $this->checkInWindow($session)['check_in_open']) ?? $sessions->first())
+            : $sessions->find($selectedId);
+        if ($selectedId !== null && ! $selected) {
             throw ValidationException::withMessages(['training_session_id' => 'Ez az edzés most nem választható.']);
         }
 
@@ -134,13 +143,13 @@ class ManageAttendances
         $attendance = $selected && $participant ? $selected->attendances()->where('participant_id', $participant->id)->first() : null;
 
         return [
-            'sessions' => collect($selected ? [$selected] : []),
+            'sessions' => $sessions,
             'selected' => $selected,
             'name' => $user?->name,
             'already_recorded' => $attendance !== null,
             'withdrawn_at' => $attendance?->withdrawn_at,
             'retry_after' => RateLimiter::availableIn($this->checkInKey($browser)),
-        ];
+        ] + $this->checkInWindow($selected);
     }
 
     public function checkIn(array $data, ?User $user, Session $browser): array
@@ -154,9 +163,13 @@ class ManageAttendances
                 403, 'A fiókhoz nem tartozik aktív résztvevő. Kérj segítséget az edzőtől.');
 
             $result = DB::transaction(function () use ($data, $user, $participant, $key) {
-                $selected = $this->nextCheckInSession();
-                if ($selected?->id !== (int) $data['training_session_id']) {
+                $selected = $this->checkInSessions()->whereKey($data['training_session_id'])->first();
+                if (! $selected) {
                     throw ValidationException::withMessages(['training_session_id' => 'Ez az edzés most nem választható.']);
+                }
+                $window = $this->checkInWindow($selected);
+                if (! $window['check_in_open']) {
+                    throw ValidationException::withMessages(['training_session_id' => 'Jelenleg zárva van a részvétel rögzítése. Az edzés előtt és után két órával, valamint az edzés alatt lehetséges.']);
                 }
                 $attendance = $participant ? $selected->attendances()->where('participant_id', $participant->id)->first() : null;
                 $alreadyRecorded = $attendance !== null;
@@ -171,7 +184,7 @@ class ManageAttendances
                     ], $user);
                 }
 
-                return ['selected' => $selected, 'already_recorded' => $alreadyRecorded, 'withdrawn_at' => $attendance?->withdrawn_at];
+                return ['selected' => $selected, 'already_recorded' => $alreadyRecorded, 'withdrawn_at' => $attendance?->withdrawn_at] + $window;
             }, 5);
             if (! $result['already_recorded']) {
                 RateLimiter::hit($key, 60);
@@ -205,7 +218,7 @@ class ManageAttendances
                 'withdrawn_at' => Attendance::query()->findOrFail($attendance->id)->withdrawn_at,
                 'retry_after' => RateLimiter::availableIn($this->checkInKey($browser)),
                 'message' => 'Visszavontad a részvételedet. Az előzménye megmaradt.',
-            ];
+            ] + $this->checkInWindow($selected);
         }, 5);
     }
 
@@ -230,9 +243,16 @@ class ManageAttendances
         }
     }
 
-    private function nextCheckInSession(): ?TrainingSession
+    private function checkInWindow(?TrainingSession $session): array
     {
-        return $this->checkInSessions()->orderBy('starts_at')->orderBy('id')->first();
+        $opensAt = $session?->starts_at->subHours(self::CHECK_IN_BUFFER_HOURS);
+        $closesAt = $session?->ends_at->addHours(self::CHECK_IN_BUFFER_HOURS);
+
+        return [
+            'opens_at' => $opensAt,
+            'closes_at' => $closesAt,
+            'check_in_open' => $session !== null && now()->betweenIncluded($opensAt, $closesAt),
+        ];
     }
 
     private function checkInKey(Session $browser): string

@@ -632,3 +632,29 @@ body {
     filter: grayscale(.7);
     opacity: 0.5;
 }
+
+/* Mobil navigáció és edzésválasztás */
+.site-header .navbar-toggler { min-height: 44px; border-color: #ffffff66; }
+#check-in-form .btn-primary {
+    --bs-btn-disabled-bg: #687773;
+    --bs-btn-disabled-border-color: #687773;
+}
+.site-header .header-link { overflow-wrap: anywhere; }
+.site-header .container > .header-link { max-width: calc(100% - 65px); }
+
+@media (max-width: 991.98px) {
+    .site-nav { padding-block: .75rem; border-top: 1px solid #ffffff30; margin-top: .5rem; }
+    .site-nav > .header-link, .site-nav > .dropdown > .btn { display: flex; align-items: center; min-height: 44px; }
+    .site-nav > .dropdown > .btn { width: 100%; justify-content: space-between; text-align: start; }
+    .site-nav .dropdown-menu { position: static; width: 100%; }
+    .site-nav .dropdown-item { padding-block: .65rem; white-space: normal; }
+}
+
+@media (max-width: 650px) {
+    .landing-info { padding: 16px; }
+    .landing-session > div { flex: 1 1 100%; min-width: 0; }
+    .landing-session .landing-email-button { min-height: 44px; }
+    .check-in-picker { flex-direction: column; }
+    .check-in-picker .form-select, .check-in-picker .btn { min-height: 44px; }
+    .public-home main.container { padding-top: 1.25rem !important; }
+}
