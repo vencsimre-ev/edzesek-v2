@@ -381,8 +381,6 @@ class CheckInTest extends TestCase
         $this->travel(1)->seconds();
         $this->postJson('/api/v1/check-ins/withdraw', $payload)->assertOk()->assertJsonPath('data.withdrawn_at', $withdrawnAt->toISOString());
         $this->postJson('/api/v1/check-ins', $payload)->assertUnprocessable();
-        $this->travelTo(CarbonImmutable::parse('2026-11-12 16:00', 'Europe/Budapest'));
-        $this->postJson('/api/v1/check-ins', $payload)->assertOk()->assertJsonPath('data.withdrawn_at', $withdrawnAt->toISOString());
         $this->assertDatabaseCount('attendances', 1);
         $this->assertDatabaseCount('participants', 1);
 
@@ -396,6 +394,60 @@ class CheckInTest extends TestCase
         $this->deleteJson($adminApi)->assertConflict();
         $this->postJson($adminApi.'/cancel')->assertOk();
         $this->assertDatabaseHas('attendances', ['id' => $attendance->id]);
+    }
+
+    public function test_student_can_restore_own_attendance_during_cooldown_without_duplicate_records_or_events(): void
+    {
+        $session = $this->training();
+        $student = $this->student();
+        $payload = ['training_session_id' => $session->id];
+        $page = route('check-in.index', $payload);
+        $this->actingAs($student, 'web');
+        $this->postJson('/api/v1/check-ins', $payload)->assertCreated()->assertJsonPath('data.retry_after', 60);
+        $attendance = Attendance::sole();
+        $this->postJson('/api/v1/check-ins/withdraw', $payload)->assertOk();
+        $this->get($page)->assertOk()->assertSee('Mégis részt veszek!')
+            ->assertDontSee('type="submit" disabled>Mégis részt veszek!', false);
+        $this->post($page, $payload)->assertRedirect($page)->assertSessionHasNoErrors()
+            ->assertSessionHas('message', 'Újra rögzítettük a részvételedet. 2026. 11. 05.');
+        $this->get($page)->assertSee('Mégsem veszek részt')->assertDontSee('Mégis részt veszek!');
+        $this->get('/')->assertSee('Résztvevőként rögzítve')->assertDontSee('Részvétel visszavonva');
+
+        $this->postJson('/api/v1/check-ins/withdraw', $payload)->assertOk();
+        $this->postJson('/api/v1/check-ins', $payload)->assertOk()->assertJsonPath('data.already_recorded', true)
+            ->assertJsonPath('data.withdrawn_at', null)->assertJsonPath('data.message', 'Újra rögzítettük a részvételedet.');
+        $this->postJson('/api/v1/check-ins', $payload)->assertOk()
+            ->assertJsonPath('data.message', 'Erre az edzésre már rögzítettük a részvételedet.');
+        $this->assertDatabaseCount('attendances', 1);
+        $this->assertSame($attendance->id, Attendance::sole()->id);
+        $this->assertTrue($attendance->created_at->equalTo($attendance->fresh()->created_at));
+        $this->assertSame($student->id, $attendance->fresh()->created_by);
+        $this->assertNull($attendance->fresh()->withdrawn_at);
+        $this->assertSame(['withdrawn', 'restored', 'withdrawn', 'restored'], $attendance->events->pluck('type')->map(fn ($type) => $type->value)->all());
+        $this->assertSame([$student->id, $student->id, $student->id, $student->id], $attendance->events->pluck('performed_by')->all());
+    }
+
+    public function test_own_restoration_is_rejected_after_the_window_when_archived_or_if_cancelled(): void
+    {
+        $session = $this->training();
+        $student = $this->student();
+        $payload = ['training_session_id' => $session->id];
+        $this->actingAs($student, 'web');
+        $this->postJson('/api/v1/check-ins', $payload)->assertCreated();
+        $this->postJson('/api/v1/check-ins/withdraw', $payload)->assertOk();
+        $attendance = Attendance::sole();
+        $this->travelTo(CarbonImmutable::parse('2026-11-05 22:01', 'Europe/Budapest'));
+        $this->get(route('check-in.index', $payload))->assertSee('type="submit" disabled>Mégis részt veszek!', false);
+        $this->postJson('/api/v1/check-ins', $payload)->assertUnprocessable();
+        $this->travelTo(CarbonImmutable::parse('2026-11-05 18:31', 'Europe/Budapest'));
+        $student->participant->delete();
+        $this->postJson('/api/v1/check-ins', $payload)->assertForbidden();
+        $student->participant->restore();
+        $session->status = TrainingSessionStatus::Cancelled;
+        $session->save();
+        $this->postJson('/api/v1/check-ins', $payload)->assertUnprocessable();
+        $this->assertNotNull($attendance->fresh()->withdrawn_at);
+        $this->assertDatabaseCount('attendance_events', 1);
     }
 
     public function test_withdrawal_is_own_only_and_available_for_completed_sessions_too(): void

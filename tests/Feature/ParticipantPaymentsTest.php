@@ -248,6 +248,24 @@ class ParticipantPaymentsTest extends TestCase
         $this->assertSame(1, $this->balance()['used']);
     }
 
+    public function test_own_check_in_restoration_consumes_pass_credit_once(): void
+    {
+        $attendance = $this->attend(date: '2026-12-20');
+        $this->payment();
+        $this->travelTo(now(config('training.timezone'))->setTime(20, 30));
+        $this->actingAs($this->student, 'web');
+        $payload = ['training_session_id' => $attendance->training_session_id];
+        $this->assertSame(9, $this->balance()['available']);
+        $this->postJson('/api/v1/check-ins/withdraw', $payload)->assertOk();
+        $this->assertSame(10, $this->balance()['available']);
+        $this->postJson('/api/v1/check-ins', $payload)->assertOk()->assertJsonPath('data.withdrawn_at', null);
+        $this->postJson('/api/v1/check-ins', $payload)->assertOk();
+        $this->assertSame(9, $this->balance()['available']);
+        $this->assertSame(1, $this->balance()['used']);
+        $this->assertDatabaseCount('payments', 1);
+        $this->assertDatabaseCount('attendances', 1);
+    }
+
     public function test_three_carried_credits_cover_the_earliest_three_of_six_attendances(): void
     {
         $attendances = [];

@@ -92,16 +92,7 @@ class ManageAttendances
                 throw new ConflictHttpException('Elmaradt edzésre nem állítható vissza részvétel.');
             }
             $current = $currentSession->attendances()->whereKey($attendance->id)->firstOrFail();
-            if ($current->withdrawn_at !== null) {
-                if ($current->participant->trashed()) {
-                    throw new ConflictHttpException('Archivált résztvevő nem állítható vissza a névsorba.');
-                }
-                $changed = $currentSession->attendances()->whereKey($current->id)->whereNotNull('withdrawn_at')
-                    ->update(['withdrawn_at' => null]);
-                if ($changed) {
-                    $current->events()->create(['type' => AttendanceEventType::Restored, 'performed_by' => $admin->id]);
-                }
-            }
+            $this->recordRestoration($current, $admin);
 
             return $current->fresh()->load(['participant:id,name,deleted_at', 'events.performer:id,name']);
         }, 5);
@@ -173,6 +164,7 @@ class ManageAttendances
                 }
                 $attendance = $participant ? $selected->attendances()->where('participant_id', $participant->id)->first() : null;
                 $alreadyRecorded = $attendance !== null;
+                $restored = false;
                 if (! $alreadyRecorded) {
                     $remaining = RateLimiter::availableIn($key);
                     abort_if($remaining > 0, 429, 'Új beküldés előtt várj még '.$remaining.' másodpercet.', ['Retry-After' => (string) $remaining]);
@@ -182,9 +174,21 @@ class ManageAttendances
                     $this->add($selected, $participant ? ['participant_id' => $participant->id] : [
                         'name' => $data['name'], 'submission_id' => $data['submission_id'],
                     ], $user);
+                } elseif ($user && $attendance->withdrawn_at !== null) {
+                    $restored = $this->recordRestoration($attendance, $user);
+                    $attendance->refresh();
                 }
 
-                return ['selected' => $selected, 'already_recorded' => $alreadyRecorded, 'withdrawn_at' => $attendance?->withdrawn_at] + $window;
+                return [
+                    'selected' => $selected,
+                    'already_recorded' => $alreadyRecorded,
+                    'withdrawn_at' => $attendance?->withdrawn_at,
+                    'message' => match (true) {
+                        $restored => 'Újra rögzítettük a részvételedet.',
+                        $alreadyRecorded => 'Erre az edzésre már rögzítettük a részvételedet.',
+                        default => 'Rögzítettük a részvételedet.',
+                    },
+                ] + $window;
             }, 5);
             if (! $result['already_recorded']) {
                 RateLimiter::hit($key, 60);
@@ -192,8 +196,6 @@ class ManageAttendances
 
             return $result + [
                 'retry_after' => RateLimiter::availableIn($key),
-                'message' => $result['withdrawn_at'] !== null ? 'Erre az edzésre visszavontad a részvételedet.' : ($result['already_recorded']
-                    ? 'Erre az edzésre már rögzítettük a részvételedet.' : 'Rögzítettük a részvételedet.'),
             ];
         });
         abort_if($result === false, 429, 'Egy beküldés már folyamatban van. Próbáld újra egy pillanat múlva.', ['Retry-After' => '1']);
@@ -233,6 +235,22 @@ class ManageAttendances
 
             return $current->fresh()->load(['participant:id,name,deleted_at', 'events.performer:id,name']);
         }, 5);
+    }
+
+    private function recordRestoration(Attendance $attendance, User $actor): bool
+    {
+        if ($attendance->withdrawn_at === null) {
+            return false;
+        }
+        if ($attendance->participant->trashed()) {
+            throw new ConflictHttpException('Archivált résztvevő nem állítható vissza a névsorba.');
+        }
+        $changed = Attendance::query()->whereKey($attendance->id)->whereNotNull('withdrawn_at')->update(['withdrawn_at' => null]);
+        if ($changed) {
+            $attendance->events()->create(['type' => AttendanceEventType::Restored, 'performed_by' => $actor->id]);
+        }
+
+        return (bool) $changed;
     }
 
     private function recordWithdrawal(Attendance $attendance, User $actor): void

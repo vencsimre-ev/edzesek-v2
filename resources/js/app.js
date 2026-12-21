@@ -16,6 +16,7 @@ if (checkInForm) {
     const button = checkInForm.querySelector('button[type="submit"]');
     const withdrawButton = document.querySelector('#check-in-withdraw-form button[type="submit"]');
     const cooldown = checkInForm.querySelector('[data-check-in-cooldown]');
+    const withdrawn = checkInForm.dataset.withdrawn === '1';
     const closedNotice = document.getElementById('check-in-closed');
     const serverOffset = Number(checkInForm.dataset.serverNow) - Date.now();
     const opensAt = Number(checkInForm.dataset.opensAt);
@@ -27,10 +28,10 @@ if (checkInForm) {
         const open = serverNow >= opensAt && serverNow <= closesAt;
         const remaining = Math.max(0, Math.ceil((deadline - now) / 1000));
         cooldown.querySelector('[data-check-in-seconds]').textContent = remaining;
-        cooldown.hidden = remaining === 0;
+        cooldown.hidden = withdrawn || remaining === 0;
         closedNotice.hidden = open;
         const changingSession = sessionPicker.value !== selectedSessionId;
-        button.disabled = changingSession || !open || remaining > 0 || checkInForm.dataset.alreadyRecorded === '1';
+        button.disabled = changingSession || !open || (!withdrawn && (remaining > 0 || checkInForm.dataset.alreadyRecorded === '1'));
         if (withdrawButton) withdrawButton.disabled = changingSession;
     };
     updateButton();

@@ -1274,13 +1274,15 @@ A **Meglévő résztvevő hozzáadása** választó állapota és keresése megm
   személy visszaállításakor 409 érkezik, a web magyar hibaüzenetet mutat.
 - Már aktív részvételnél 200 és változatlan állapot az eredmény, új esemény nélkül.
 - Másik edzéshez tartozó részvételre 404; a rögzítő személyét a kliens nem állíthatja.
-- A résztvevő újra visszavonhatja a részvételét, az edző újra visszaállíthatja.
+- A résztvevő saját maga is visszaállíthatja a visszavont részvételét a részvétel
+  rögzítési időszakában, és újra visszavonhatja. Az edzői visszaállítás külön művelet.
   Minden tényleges állapotváltás egy új előzmény, ismételt kattintás nem duplikál.
 
 Az új `attendance_events` tábla kizárólag ezeket a változásokat rögzíti:
 `id`, `attendance_id`, `type` (`withdrawn` vagy `restored`), nullable `performed_by`,
 `created_at`, `updated_at`. A típus PHP enum. A végrehajtó saját visszavonásnál
-a résztvevő fiókja, edzői visszavonásnál vagy visszaállításnál az admin; az időpontot a szerver adja. Az állapot és
+és visszaállításnál a résztvevő fiókja, edzői műveletnél az admin. Az időpontot
+a szerver adja. Az állapot és
 az esemény egy tranzakcióban mentődik, hibánál mindkettő visszagördül.
 Nincs általános naplózórendszer, csomag, háttérfolyamat vagy új elszámolási réteg.
 
@@ -1393,9 +1395,13 @@ Attendance rekordokba ment. Az eredeti alkalmazást nem módosítja.
   Az adminlapon **Visszavonva** jelzéssel látszik, az aktív létszámba és az
   edzéslista névsorába nem számít bele. A visszavonás ismétlése nem módosítja
   az eredeti visszavonási időpontot, új rekordot sem hoz létre. A visszavont sor
-  megőrzött előzmény: a részvételi POST nem aktiválja újra, az admin DELETE sem
-  törli. Edző külön művelettel visszaállíthatja, az előzmény megőrzésével. Ha csak visszavont előzmény van, az edzés elmaradtnak jelölhető, de
-  fizikailag nem törölhető.
+  a **Mégis részt veszek!** gombbal a rögzítési időszakban újra aktiválható,
+  a meglévő részvételi POST-tal. A 60 másodperces várakozás alatt is lehetséges,
+  mivel ugyanaz a rekord válik aktívvá, eredeti rögzítési adatokkal. A visszaállítás
+  külön eseményként megjelenik az előzményekben, ismételt beküldésnél egyetlen
+  visszaállítási esemény keletkezik. A bérletegyenleg az aktív részvételt ismét
+  figyelembe veszi. Az admin DELETE az előzményes sort nem törli. Ha csak visszavont
+  előzmény van, az edzés elmaradtnak jelölhető, de fizikailag nem törölhető.
 - Sikeres új mentés után ugyanannak a böngésző-sessionnek 60 másodpercig kell
   várnia, más edzés választásakor is. Látható visszaszámlálás és szerveroldali
   Laravel RateLimiter védi; a sessionben tárolt böngészőazonosítóhoz tartozó
@@ -1414,7 +1420,7 @@ backendhez nem indít HTTP API-kérést. A webes és API-controller közösen a 
 | REST végpont | Működés |
 | --- | --- |
 | GET `/api/v1/check-ins` | Biztonságos edzésválasztó adatok, alapértelmezett edzés, saját állapot és hátralévő várakozás |
-| POST `/api/v1/check-ins` | Saját részvétel rögzítése: 201, már meglévő saját részvétel: 200 |
+| POST `/api/v1/check-ins` | Saját részvétel rögzítése: 201, visszaállítása vagy már meglévő aktív részvétel: 200 |
 | POST `/api/v1/check-ins/withdraw` | Belépett fiók saját részvételének visszavonása: 200, előzmény megőrzésével |
 
 GET-en opcionális `training_session_id` adható. POST-nál ez kötelező.
@@ -1439,7 +1445,9 @@ a küldésazonosító UUID, ahogy az admin vendégfelvételnél is.
 A JSON explicit mezői: `training_session` (`id`, `date`, `starts_at`, `ends_at`,
 `location`), `already_recorded`, `withdrawn_at`, `retry_after`, `message`,
 `check_in_open` (logikai érték), `opens_at` és `closes_at` (UTC ISO 8601 időpontok,
-választott edzés nélkül null). GET-en emellett `training_sessions` és a saját
+választott edzés nélkül null). A visszaállítás válaszában `already_recorded` igaz,
+`withdrawn_at` null, az üzenet „Újra rögzítettük a részvételedet.” A `retry_after`
+a böngésző új részvételrögzítésére vonatkozó várakozás marad. GET-en emellett `training_sessions` és a saját
 `name` (vendégnél null). Nincs személytörzs,
 mások névsora, belső megjegyzés vagy auth-adat. Időpont: helyi `Y-m-dTH:i`.
 Nincs választható edzés esetén a kiválasztott érték null, a lista üres.

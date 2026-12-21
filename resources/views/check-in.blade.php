@@ -23,7 +23,7 @@
             </form>
             @if($already_recorded)
                 @if($withdrawn_at)
-                    <p class="alert alert-secondary">Erre az edzésre visszavontad a részvételedet. Az eredeti rögzítés megmaradt.</p>
+                    <p class="alert alert-secondary">Erre az edzésre visszavontad a részvételedet. A rögzítési időszakban újra jelezheted a részvételedet.</p>
                 @else
                     <p class="alert alert-success">Erre az edzésre már rögzítettük a részvételedet.</p>
                     @auth
@@ -40,7 +40,7 @@
                 <p class="mb-1">Az edzés előtt 2 órával nyílik meg, és a befejezés után 2 órával zárul.</p>
                 <p class="mb-0 small">Rögzítési időszak: {{ $opens_at->setTimezone(config('training.timezone'))->format('Y. m. d. H:i') }} – {{ $closes_at->setTimezone(config('training.timezone'))->format('Y. m. d. H:i') }}</p>
             </div>
-            <form method="POST" action="{{ route('check-in.store') }}" id="check-in-form" data-already-recorded="{{ $already_recorded ? '1' : '0' }}"
+            <form method="POST" action="{{ route('check-in.store') }}" id="check-in-form" data-already-recorded="{{ $already_recorded ? '1' : '0' }}" data-withdrawn="{{ $withdrawn_at ? '1' : '0' }}"
                 data-opens-at="{{ $opens_at->getTimestampMs() }}" data-closes-at="{{ $closes_at->getTimestampMs() }}" data-server-now="{{ now()->getTimestampMs() }}">
                 @csrf
                 <input type="hidden" name="training_session_id" value="{{ $selected->id }}">
@@ -54,8 +54,8 @@
                         <div class="form-text">Segíts, hogy megjegyezzelek! (^_^)</div>
                     </div>
                 @endauth
-                <button class="btn btn-primary btn-lg" type="submit" @disabled(! $check_in_open || $retry_after > 0 || $already_recorded)>Részt veszek!</button>
-                <p class="small text-secondary mt-3" data-check-in-cooldown="{{ $retry_after }}" @if($retry_after === 0) hidden @endif>
+                <button class="btn btn-primary btn-lg" type="submit" @disabled(! $check_in_open || (!$withdrawn_at && ($retry_after > 0 || $already_recorded)))>{{ $withdrawn_at ? 'Mégis részt veszek!' : 'Részt veszek!' }}</button>
+                <p class="small text-secondary mt-3" data-check-in-cooldown="{{ $retry_after }}" @if($retry_after === 0 || $withdrawn_at) hidden @endif>
                     Új beküldés <span data-check-in-seconds>{{ $retry_after }}</span> másodperc múlva.
                 </p>
             </form>
