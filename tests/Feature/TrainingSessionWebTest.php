@@ -53,6 +53,7 @@ class TrainingSessionWebTest extends TestCase
     public function test_overview_keeps_latest_completed_and_upcoming_sessions_visible_and_paginates_history(): void
     {
         $old = $this->training(['status' => TrainingSessionStatus::Completed, 'starts_at' => '2026-10-20 09:00:00', 'ends_at' => '2026-10-20 10:00:00']);
+        $earlierCancelled = $this->training(['status' => TrainingSessionStatus::Cancelled, 'starts_at' => '2026-10-22 09:00:00', 'ends_at' => '2026-10-22 10:00:00']);
         $previous = $this->training(['status' => TrainingSessionStatus::Completed, 'starts_at' => '2026-10-25 09:00:00', 'ends_at' => '2026-10-25 10:00:00']);
         $latest = $this->training(['status' => TrainingSessionStatus::Completed, 'starts_at' => '2026-10-25 09:00:00', 'ends_at' => '2026-10-25 10:00:00']);
         $cancelled = $this->training(['status' => TrainingSessionStatus::Cancelled, 'starts_at' => '2026-10-28 09:00:00', 'ends_at' => '2026-10-28 10:00:00']);
@@ -61,14 +62,19 @@ class TrainingSessionWebTest extends TestCase
 
         $response = $this->get('/admin/training-sessions')->assertOk()->assertSee('Korábbi edzések');
         $this->assertMatchesRegularExpression('/<details[^>]+id="training-history"\s*>/', $response->getContent());
-        $this->assertSame([$latest->id, $today->id, $upcoming->id], $response->viewData('sessions')->pluck('id')->all());
-        $this->assertSame([$cancelled->id, $previous->id, $old->id], $response->viewData('history')->pluck('id')->all());
+        $this->assertSame([$latest->id, $cancelled->id, $today->id, $upcoming->id], $response->viewData('sessions')->pluck('id')->all());
+        $this->assertSame([$old->id, $earlierCancelled->id, $previous->id], $response->viewData('history')->pluck('id')->all());
+        $response->assertSeeInOrder(array_map(
+            fn ($session) => route('admin.training-sessions.show', $session),
+            [$old, $earlierCancelled, $previous, $latest, $cancelled, $today, $upcoming],
+        ), false);
 
         $response = $this->get('/admin/training-sessions?per_page=2')->assertOk();
+        $this->assertSame([$old->id, $earlierCancelled->id], $response->viewData('history')->pluck('id')->all());
         $nextHistory = $response->viewData('history')->nextPageUrl();
         $response = $this->get($nextHistory)->assertOk()
-            ->assertViewHas('history', fn ($history) => $history->pluck('id')->all() === [$old->id])
-            ->assertViewHas('sessions', fn ($sessions) => $sessions->pluck('id')->all() === [$latest->id, $today->id]);
+            ->assertViewHas('history', fn ($history) => $history->pluck('id')->all() === [$previous->id])
+            ->assertViewHas('sessions', fn ($sessions) => $sessions->pluck('id')->all() === [$latest->id, $cancelled->id]);
         $this->assertMatchesRegularExpression('/<details[^>]+id="training-history"\s+open\s*>/', $response->getContent());
 
         $this->get('/admin/training-sessions?status=completed')->assertOk()->assertDontSee('Korábbi edzések')
