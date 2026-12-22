@@ -10,10 +10,11 @@ use App\Http\Controllers\Web\ParticipantController;
 use App\Http\Controllers\Web\PaymentController;
 use App\Http\Controllers\Web\TrainingSessionController;
 use App\Http\Middleware\EnsureGoogleConfigured;
+use App\Http\Middleware\RedirectToCurrentCheckIn;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [CheckInController::class, 'welcome'])->name('welcome');
+Route::get('/', [CheckInController::class, 'welcome'])->middleware(RedirectToCurrentCheckIn::class)->name('welcome');
 Route::view('/adatkezeles', 'adatkezeles')->name('privacy');
 Route::view('/reszveteli-feltetelek', 'reszveteli-feltetelek')->name('terms');
 Route::get('/edzesre-jottem', [CheckInController::class, 'index'])->name('check-in.index');
@@ -27,7 +28,7 @@ Route::get('/approval-pending', function (Request $request) {
 })->middleware(['auth', 'verified'])->name('approval.pending');
 
 Route::middleware(['auth', 'verified', 'approved'])->group(function () {
-    Route::get('/sajat-edzeseim', [MyAttendanceController::class, 'index'])->name('my-attendances.index');
+    Route::get('/sajat-edzeseim', [MyAttendanceController::class, 'index'])->middleware(RedirectToCurrentCheckIn::class)->name('my-attendances.index');
 
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
         Route::post('/participants/{participant}/payments', [PaymentController::class, 'store'])->name('participants.payments.store');

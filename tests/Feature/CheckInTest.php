@@ -56,6 +56,68 @@ class CheckInTest extends TestCase
         return $user;
     }
 
+    public function test_student_is_redirected_once_across_both_pages_for_each_session(): void
+    {
+        $current = $this->training();
+        $next = $this->training('2026-11-12 18:00', '2026-11-12 20:00');
+        $firstStudent = $this->student();
+        $secondStudent = $this->student();
+        $currentPage = route('check-in.index', ['training_session_id' => $current->id]);
+        $nextPage = route('check-in.index', ['training_session_id' => $next->id]);
+
+        $this->actingAs($firstStudent, 'web')->get('/')->assertRedirect($currentPage);
+        $this->get($currentPage)->assertOk();
+        $this->get('/')->assertOk();
+        $this->get('/sajat-edzeseim')->assertOk();
+        $this->app['session']->driver()->invalidate();
+        $this->actingAs($firstStudent, 'web')->get('/sajat-edzeseim')->assertOk();
+
+        $this->actingAs($secondStudent, 'web')->get('/sajat-edzeseim')->assertRedirect($currentPage);
+        $this->get('/')->assertOk();
+        $this->travelTo(CarbonImmutable::parse('2026-11-12 16:00', 'Europe/Budapest'));
+        $this->actingAs($firstStudent, 'web')->get('/sajat-edzeseim')->assertRedirect($nextPage);
+        $this->get('/')->assertOk();
+        $this->assertDatabaseCount('attendances', 0);
+    }
+
+    public function test_visiting_current_check_in_directly_satisfies_the_prompt_but_future_visit_does_not(): void
+    {
+        $current = $this->training();
+        $future = $this->training('2026-11-12 18:00', '2026-11-12 20:00');
+        $this->actingAs($this->student(), 'web');
+        $this->get(route('check-in.index', ['training_session_id' => $future->id]))->assertOk();
+        $this->get(route('check-in.index', ['training_session_id' => $current->id]))->assertOk();
+        $this->get('/')->assertOk();
+        $this->get('/sajat-edzeseim')->assertOk();
+        $this->travelTo(CarbonImmutable::parse('2026-11-12 18:30', 'Europe/Budapest'));
+        $this->get('/')->assertRedirect(route('check-in.index', ['training_session_id' => $future->id]));
+        $this->assertDatabaseCount('attendances', 0);
+    }
+
+    public function test_prompt_requires_open_session_and_eligible_student(): void
+    {
+        $current = $this->training();
+        $this->training('2026-11-05 15:00', '2026-11-05 18:00', ['status' => TrainingSessionStatus::Cancelled]);
+        $student = $this->student();
+        $page = route('check-in.index', ['training_session_id' => $current->id]);
+        $this->travelTo(CarbonImmutable::parse('2026-11-05 15:59:59', 'Europe/Budapest'));
+        $this->actingAs($student, 'web')->get('/')->assertOk();
+        $this->get('/sajat-edzeseim')->assertOk();
+        $this->travel(1)->seconds();
+        $this->actingAs($this->admin, 'web')->get('/')->assertOk();
+        $this->actingAs(User::factory()->create(), 'web')->get('/')->assertOk();
+        $this->actingAs(User::factory()->approved()->unverified()->create(), 'web')->get('/')->assertOk();
+        $this->actingAs(User::factory()->approved()->create(), 'web')->get('/')->assertOk();
+        $archived = $this->student();
+        $archived->participant->delete();
+        $this->actingAs($archived, 'web')->get('/')->assertOk();
+        $this->actingAs($student, 'web')->getJson('/api/v1/check-ins')->assertOk();
+        $this->actingAs($student, 'web')->get('/')->assertRedirect($page);
+        $this->travelTo(CarbonImmutable::parse('2026-11-05 22:01', 'Europe/Budapest'));
+        $this->actingAs($this->student(), 'web')->get('/')->assertOk();
+        $this->assertDatabaseCount('attendances', 0);
+    }
+
     public function test_each_eligible_session_can_be_selected_but_cancelled_and_out_of_range_sessions_cannot(): void
     {
         $current = $this->training();

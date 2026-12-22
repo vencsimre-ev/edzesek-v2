@@ -1374,6 +1374,13 @@ Attendance rekordokba ment. Az eredeti alkalmazást nem módosítja.
   az adott edzés teljes rögzítési időszakát. A nyitás és zárás a megnyitva hagyott
   oldalon is frissül. A webes és API-beküldést a szerver ugyanezen feltétel
   alapján ellenőrzi, időszakon kívül validációs hibát ad.
+- A megerősített, jóváhagyott, aktív tanítvány a nyitóoldal vagy a **Saját
+  edzéseim** megnyitásakor az első éppen nyitott edzés részvételi oldalára kerül,
+  edzésenként és felhasználónként egyszer. A megnyitást a Laravel cache tárolja,
+  a rögzítési időszak zárása utáni egy napig. Ha a tanítvány már közvetlenül
+  megnyitotta ugyanennek az edzésnek a részvételi oldalát a nyitott időszakban,
+  az automatikus átirányításra már nincs szükség. Elmaradt edzés, zárt időszak,
+  vendég és admin esetén nincs ilyen átirányítás. A résztvevő maga rögzíti a részvételét.
 - Vendégnek csak név kell: új Participant készül User-fiók nélkül. Névazonosság
   alapján senkit nem kapcsolunk össze. Az új személy és részvétel közös
   tranzakcióban mentődik. A régi űrlaphoz hasonlóan a böngésző megjegyezheti a

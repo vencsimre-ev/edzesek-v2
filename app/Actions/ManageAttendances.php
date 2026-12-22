@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Enums\AttendanceEventType;
+use App\Enums\Role;
 use App\Enums\TrainingSessionStatus;
 use App\Models\Attendance;
 use App\Models\Participant;
@@ -118,6 +119,25 @@ class ManageAttendances
             ->get(['training_session_id', 'withdrawn_at'])->keyBy('training_session_id') ?? collect();
 
         return compact('sessions', 'ownAttendances');
+    }
+
+    public function claimCheckInPrompt(?User $user, ?TrainingSession $session = null): ?TrainingSession
+    {
+        if (! $user || $user->role !== Role::Student || ! $user->hasVerifiedEmail() || ! $user->isApproved()
+            || ! $user->participant()->exists()) {
+            return null;
+        }
+
+        $session ??= $this->checkInSessions()->orderBy('starts_at')->orderBy('id')->get()
+            ->first(fn ($session) => $this->checkInWindow($session)['check_in_open']);
+        $window = $this->checkInWindow($session);
+        if (! $window['check_in_open'] || $session->status === TrainingSessionStatus::Cancelled) {
+            return null;
+        }
+
+        $key = 'check-in-prompt:'.$user->id.':'.$session->id;
+
+        return Cache::add($key, true, $window['closes_at']->addDay()) ? $session : null;
     }
 
     public function checkInPage(?int $selectedId, ?User $user, Session $browser): array

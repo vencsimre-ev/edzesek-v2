@@ -22,6 +22,9 @@ class CheckInController extends Controller
     {
         $data = $attendances->checkInPage($request->filled('training_session_id') ? $request->integer('training_session_id') : null,
             $request->user(), $request->session());
+        if ($request->isMethod('GET') && $data['check_in_open']) {
+            $attendances->claimCheckInPrompt($request->user(), $data['selected']);
+        }
 
         return view('check-in', $data + ['submissionId' => (string) Str::uuid()]);
     }
